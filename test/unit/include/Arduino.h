@@ -10,7 +10,7 @@
 
 #include "fakeit.hpp"
 
-#include "./soc/gpio_num.h"
+enum gpio_num_t : char;
 
 using BaseType_t = int;
 using UBaseType_t = unsigned int;
@@ -61,7 +61,7 @@ public:
     virtual int rtc_gpio_pullup_en(gpio_num_t gpio_num) = 0;
     virtual unsigned short analogRead(unsigned char pin) = 0;
     virtual void delay(unsigned int delay) = 0;
-    virtual esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() = 0;
+    virtual unsigned int esp_sleep_get_wakeup_causes() = 0;
     virtual void esp_sleep_enable_ext0_wakeup(gpio_num_t gpio_num, int level) = 0;
     virtual void esp_deep_sleep_start() = 0;
     virtual BaseType_t xTaskCreatePinnedToCore(TaskFunction_t pvTaskCode,
@@ -120,20 +120,6 @@ inline void delay(unsigned int delay)
 {
     mockArduino.get().delay(delay);
 }
-inline esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause()
-{
-    return mockArduino.get().esp_sleep_get_wakeup_cause();
-}
-
-inline void esp_sleep_enable_ext0_wakeup(gpio_num_t gpio_num, int level)
-{
-    mockArduino.get().esp_sleep_enable_ext0_wakeup(gpio_num, level);
-}
-inline void esp_deep_sleep_start()
-{
-    mockArduino.get().esp_deep_sleep_start();
-}
-
 inline void vTaskDelete(TaskHandle_t xTaskToDelete)
 {
     mockArduino.get().vTaskDelete(xTaskToDelete);

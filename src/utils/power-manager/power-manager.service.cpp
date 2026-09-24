@@ -1,11 +1,14 @@
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <iterator>
 #include <ranges>
+#include <utility>
 
 #include "driver/gpio.h"
 #include "driver/rtc_io.h"
+#include "esp_sleep.h"
 #include "soc/gpio_num.h"
 
 #include "Arduino.h"
@@ -126,30 +129,35 @@ unsigned char PowerManagerService::setupBatteryMeasurement() const
 
 void PowerManagerService::printWakeupReason()
 {
-    const auto wakeup_reason = esp_sleep_get_wakeup_cause();
+    using WakeupCauseDescription = std::pair<esp_sleep_wakeup_cause_t, const char *>;
 
-    switch (wakeup_reason)
+    static constexpr std::array<WakeupCauseDescription, 6U> wakeupCauseDescriptions{{
+        {ESP_SLEEP_WAKEUP_UNDEFINED, "resetting or powering up the device"},
+        {ESP_SLEEP_WAKEUP_EXT0, "external signal using RTC_IO"},
+        {ESP_SLEEP_WAKEUP_EXT1, "external signal using RTC_CNTL"},
+        {ESP_SLEEP_WAKEUP_TIMER, "timer"},
+        {ESP_SLEEP_WAKEUP_TOUCHPAD, "touchpad"},
+        {ESP_SLEEP_WAKEUP_ULP, "ULP program"},
+    }};
+
+    const auto wakeupCauses = esp_sleep_get_wakeup_causes();
+
+    if (wakeupCauses == 0U)
     {
-    case ESP_SLEEP_WAKEUP_UNDEFINED:
-        Log.infoln("Wakeup caused by resetting or powering up the device");
-        break;
-    case ESP_SLEEP_WAKEUP_EXT0:
-        Log.infoln("Wakeup caused by external signal using RTC_IO");
-        break;
-    case ESP_SLEEP_WAKEUP_EXT1:
-        Log.infoln("Wakeup caused by external signal using RTC_CNTL");
-        break;
-    case ESP_SLEEP_WAKEUP_TIMER:
-        Log.infoln("Wakeup caused by timer");
-        break;
-    case ESP_SLEEP_WAKEUP_TOUCHPAD:
-        Log.infoln("Wakeup caused by touchpad");
-        break;
-    case ESP_SLEEP_WAKEUP_ULP:
-        Log.infoln("Wakeup caused by ULP program");
-        break;
-    default:
-        Log.infoln("Wakeup was not caused by deep sleep: %d", wakeup_reason);
-        break;
+        Log.infoln("Wakeup cause could not be determined");
+
+        return;
     }
+
+    const auto wakeupCause = static_cast<esp_sleep_wakeup_cause_t>(std::countr_zero(wakeupCauses));
+    const auto *const match = std::ranges::find(wakeupCauseDescriptions, wakeupCause, &WakeupCauseDescription::first);
+
+    if (match == std::cend(wakeupCauseDescriptions))
+    {
+        Log.infoln("Wakeup was not caused by deep sleep: %d", wakeupCause);
+
+        return;
+    }
+
+    Log.infoln("Wakeup caused by %s", match->second);
 }

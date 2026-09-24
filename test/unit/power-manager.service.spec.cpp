@@ -4,7 +4,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "fakeit.hpp"
 
-#include "soc/gpio_num.h"
+#include "esp_sleep.h"
 
 #include "./include/Arduino.h"
 
@@ -29,7 +29,7 @@ TEST_CASE("PowerManagerService", "[utils]")
     const auto analogVoltage = static_cast<unsigned int>(std::round((Configurations::batteryVoltageMax - 0.1) * 1000));
 
     When(Method(mockArduino, analogReadMilliVolts)).AlwaysReturn(analogVoltage);
-    When(Method(mockArduino, esp_sleep_get_wakeup_cause)).AlwaysReturn(ESP_SLEEP_WAKEUP_UNDEFINED);
+    When(Method(mockArduino, esp_sleep_get_wakeup_causes)).AlwaysReturn(1U << ESP_SLEEP_WAKEUP_UNDEFINED);
     Fake(Method(mockArduino, pinMode));
     Fake(Method(mockArduino, digitalWrite));
     Fake(Method(mockArduino, delay));
@@ -40,7 +40,7 @@ TEST_CASE("PowerManagerService", "[utils]")
     {
         SECTION("print wakeup reason")
         {
-            Verify(Method(mockArduino, esp_sleep_get_wakeup_cause)).Once();
+            Verify(Method(mockArduino, esp_sleep_get_wakeup_causes)).Once();
         }
 
         SECTION("initialize sensor")

@@ -20,7 +20,4 @@ inline int digitalRead(unsigned char pin) { return 0; }
 inline void gpio_hold_en(gpio_num_t gpio_num) {}
 inline unsigned short analogRead(unsigned char pin) { return 0; }
 inline void delay(unsigned int) {}
-inline esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() { return ESP_SLEEP_WAKEUP_EXT1; }
-inline void esp_sleep_enable_ext0_wakeup(gpio_num_t gpio_num, int level) {}
-inline void esp_deep_sleep_start() {}
 // NOLINTEND
