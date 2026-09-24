@@ -1,7 +1,10 @@
+// IWYU pragma: no_include <format>
 // IWYU pragma: no_include <string>
 #include <array>
+#include <functional>
 #include <iterator>
 #include <numeric>
+#include <vector>
 
 #include "catch2/catch_test_macros.hpp"
 #include "fakeit.hpp"
@@ -14,6 +17,8 @@
 #include "../../../src/rower/stroke.model.h"
 #include "../../../src/utils/configuration.h"
 #include "../../../src/utils/settings.model.h"
+
+struct portMUX_TYPE;
 
 using namespace fakeit;
 
@@ -29,8 +34,14 @@ TEST_CASE("FlywheelService", "[rower]")
     mockGlobals.Reset();
     mockArduino.Reset();
 
-    Fake(Method(mockGlobals, detachRotationInterrupt));
     Fake(Method(mockGlobals, attachRotationInterrupt));
+
+    std::vector<portMUX_TYPE *> enteredLocks;
+    std::vector<portMUX_TYPE *> exitedLocks;
+    When(Method(mockArduino, vPortEnterCriticalSafe)).AlwaysDo([&enteredLocks](portMUX_TYPE *const mux)
+                                                               { enteredLocks.push_back(mux); });
+    When(Method(mockArduino, vPortExitCriticalSafe)).AlwaysDo([&exitedLocks](portMUX_TYPE *const mux)
+                                                              { exitedLocks.push_back(mux); });
 
     SECTION("setup method should setup interrupts")
     {
@@ -64,14 +75,40 @@ TEST_CASE("FlywheelService", "[rower]")
             REQUIRE(flywheelService.hasDataChanged() == false);
         }
 
-        SECTION("should disable and then reenable interrupts when reading data")
+        SECTION("should update data inside a critical section")
         {
             FlywheelService flywheelService;
 
-            flywheelService.getData();
+            flywheelService.processRotation(RowerProfile::Defaults::rotationDebounceTimeMin + 1000);
 
-            Verify(Method(mockGlobals, detachRotationInterrupt)).Once();
-            Verify(Method(mockGlobals, attachRotationInterrupt)).Once();
+            Verify(Method(mockArduino, vPortEnterCriticalSafe) + Method(mockArduino, vPortExitCriticalSafe)).Once();
+            REQUIRE(enteredLocks.size() == 1);
+            REQUIRE(exitedLocks == enteredLocks);
+        }
+
+        SECTION("should release the critical section when the impulse is debounced")
+        {
+            FlywheelService flywheelService;
+
+            flywheelService.processRotation(RowerProfile::Defaults::rotationDebounceTimeMin - 1000);
+
+            REQUIRE(enteredLocks.size() == 1);
+            REQUIRE(exitedLocks == enteredLocks);
+        }
+
+        SECTION("should release the critical section when the impulse is filtered")
+        {
+            const auto dtLarge = RowerProfile::Defaults::rotationDebounceTimeMin + 100'000U;
+            const auto dtSmall = RowerProfile::Defaults::rotationDebounceTimeMin + 1000;
+
+            FlywheelService flywheelService;
+
+            flywheelService.processRotation(dtLarge);
+            flywheelService.processRotation(dtLarge + dtSmall);
+
+            REQUIRE(flywheelService.getData().rawImpulseCount == 1);
+            REQUIRE(enteredLocks.size() == 3);
+            REQUIRE(exitedLocks == enteredLocks);
         }
 
         SECTION("should update data based on new valid measurement")
@@ -212,6 +249,31 @@ TEST_CASE("FlywheelService", "[rower]")
                 REQUIRE(finalResult.rawImpulseCount == 2);
                 REQUIRE(finalResult.deltaTime == dtLarge2);
             }
+        }
+    }
+
+    SECTION("getData method should")
+    {
+        SECTION("read data inside a critical section")
+        {
+            FlywheelService flywheelService;
+
+            flywheelService.getData();
+
+            Verify(Method(mockArduino, vPortEnterCriticalSafe) + Method(mockArduino, vPortExitCriticalSafe)).Once();
+            REQUIRE(enteredLocks.size() == 1);
+            REQUIRE(exitedLocks == enteredLocks);
+        }
+
+        SECTION("use the same lock as processRotation")
+        {
+            FlywheelService flywheelService;
+
+            flywheelService.processRotation(RowerProfile::Defaults::rotationDebounceTimeMin + 1000);
+            flywheelService.getData();
+
+            REQUIRE(enteredLocks.size() == 2);
+            REQUIRE(enteredLocks.front() == enteredLocks.back());
         }
     }
 }

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <atomic>
 #include <utility>
 
 #include "ArduinoLog.h"
@@ -8,6 +9,7 @@
 #include "./flywheel.service.h"
 
 #include "../utils/configuration.h"
+#include "../utils/critical-section.h"
 #include "../utils/macros.h"
 #include "../utils/settings.model.h"
 #include "./stroke.model.h"
@@ -28,10 +30,11 @@ void FlywheelService::setup(const RowerProfile::MachineSettings machineSettings,
 
 RowingDataModels::FlywheelData FlywheelService::getData()
 {
-    detachRotationInterrupt();
-    isDataChanged = false;
+    const CriticalSection criticalSection(dataLock);
 
-    const RowingDataModels::FlywheelData data = {
+    isDataChanged.store(false, std::memory_order_relaxed);
+
+    return {
         .rawImpulseCount = impulseCount,
         .deltaTime = cleanDeltaTime,
         .totalTime = totalTime,
@@ -40,18 +43,17 @@ RowingDataModels::FlywheelData FlywheelService::getData()
         // TODO: These serve debugging purposes, may be deleted
         .rawImpulseTime = lastRawImpulseTime,
     };
-    attachRotationInterrupt();
-
-    return data;
 }
 
 bool FlywheelService::hasDataChanged() const
 {
-    return isDataChanged;
+    return isDataChanged.load(std::memory_order_relaxed);
 }
 
 void FlywheelService::processRotation(const unsigned long now)
 {
+    const CriticalSection criticalSection(dataLock);
+
     const auto currentRawImpulseDeltaTime = now - lastRawImpulseTime;
 
     if (currentRawImpulseDeltaTime < rotationDebounceTimeMin)
@@ -59,7 +61,7 @@ void FlywheelService::processRotation(const unsigned long now)
         return;
     }
 
-    isDataChanged = true;
+    isDataChanged.store(true, std::memory_order_relaxed);
 
     lastRawImpulseTime = now;
 
@@ -67,8 +69,8 @@ void FlywheelService::processRotation(const unsigned long now)
 
     if constexpr (Configurations::isDebounceFilterEnabled)
     {
-        auto deltaTimeDiffPair = std::minmax<volatile unsigned long>(currentDeltaTime, lastDeltaTime);
-        auto deltaImpulseTimeDiff = deltaTimeDiffPair.second - deltaTimeDiffPair.first;
+        const auto deltaTimeDiffPair = std::minmax(currentDeltaTime, lastDeltaTime);
+        const auto deltaImpulseTimeDiff = deltaTimeDiffPair.second - deltaTimeDiffPair.first;
 
         lastDeltaTime = currentDeltaTime;
         // We disregard rotation signals that are non sensible (the absolute difference of the current and the previous deltas exceeds the current delta)
@@ -79,7 +81,7 @@ void FlywheelService::processRotation(const unsigned long now)
     }
 
     cleanDeltaTime = currentDeltaTime;
-    totalTime = totalTime + cleanDeltaTime;
-    impulseCount = impulseCount + 1;
+    totalTime += cleanDeltaTime;
+    ++impulseCount;
     lastCleanImpulseTime = now;
 }

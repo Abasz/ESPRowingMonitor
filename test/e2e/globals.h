@@ -9,7 +9,6 @@ extern StrokeService strokeService;
 extern StrokeController strokeController;
 
 void attachRotationInterrupt();
-void detachRotationInterrupt();
 
 consteval bool isOdd(unsigned long number)
 {

@@ -13,7 +13,3 @@ StrokeController strokeController(strokeService, flywheelService, mockEEPROMServ
 void attachRotationInterrupt()
 {
 }
-
-void detachRotationInterrupt()
-{
-}

@@ -1,5 +1,9 @@
 #pragma once
 
+#include <atomic>
+
+#include "freertos/FreeRTOS.h"
+
 #include "Arduino.h"
 
 #include "../utils/configuration.h"
@@ -12,15 +16,17 @@ class FlywheelService final : public IFlywheelService
 
     unsigned short rotationDebounceTimeMin = RowerProfile::Defaults::rotationDebounceTimeMin;
 
-    volatile unsigned long lastDeltaTime = 0;
-    volatile unsigned long cleanDeltaTime = 0;
-    volatile unsigned long lastRawImpulseTime = 0;
-    volatile unsigned long lastCleanImpulseTime = 0;
+    unsigned long lastDeltaTime = 0;
+    unsigned long cleanDeltaTime = 0;
+    unsigned long lastRawImpulseTime = 0;
+    unsigned long lastCleanImpulseTime = 0;
 
-    volatile unsigned long impulseCount = 0UL;
-    volatile unsigned long long totalTime = 0ULL;
+    unsigned long impulseCount = 0UL;
+    unsigned long long totalTime = 0ULL;
 
-    volatile bool isDataChanged = false;
+    std::atomic<bool> isDataChanged = false;
+
+    portMUX_TYPE dataLock = portMUX_INITIALIZER_UNLOCKED;
 
 public:
     void setup(RowerProfile::MachineSettings newMachineSettings, RowerProfile::SensorSignalSettings newSensorSignalSettings) override;
