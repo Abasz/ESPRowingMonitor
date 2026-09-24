@@ -208,11 +208,11 @@ void CyclicErrorFilter::updateFilter(const unsigned long position, const Configu
     const auto correctionFactor = cleanValue / rawValue;
 
     // Clamp correctionFactor to reasonable range around current average
-    const auto absoluteMaxDeviation = 0.02;
+    constexpr Configurations::precision absoluteMaxDeviation = 0.02;
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    const auto minCorrectionFactor = filterConfig[slot] * (1.0 - absoluteMaxDeviation);
+    const auto minCorrectionFactor = filterConfig[slot] * (1 - absoluteMaxDeviation);
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    const auto maxCorrectionFactor = filterConfig[slot] * (1.0 + absoluteMaxDeviation);
+    const auto maxCorrectionFactor = filterConfig[slot] * (1 + absoluteMaxDeviation);
     const auto clampedCorrectionFactor = std::clamp(correctionFactor, minCorrectionFactor, maxCorrectionFactor);
 
     const auto weightCorrectedCorrectionFactor = ((clampedCorrectionFactor - 1) * aggressiveness) + 1;
