@@ -31,11 +31,11 @@ RowingDataModels::FlywheelData FlywheelService::getData()
     detachRotationInterrupt();
     isDataChanged = false;
 
-    RowingDataModels::FlywheelData data = {
+    const RowingDataModels::FlywheelData data = {
         .rawImpulseCount = impulseCount,
         .deltaTime = cleanDeltaTime,
         .totalTime = totalTime,
-        .totalAngularDisplacement = totalAngularDisplacement,
+        .totalAngularDisplacement = static_cast<Configurations::precision>(impulseCount) * angularDisplacementPerImpulse,
         .cleanImpulseTime = lastCleanImpulseTime,
         // TODO: These serve debugging purposes, may be deleted
         .rawImpulseTime = lastRawImpulseTime,
@@ -82,5 +82,4 @@ void FlywheelService::processRotation(const unsigned long now)
     totalTime = totalTime + cleanDeltaTime;
     impulseCount = impulseCount + 1;
     lastCleanImpulseTime = now;
-    totalAngularDisplacement = totalAngularDisplacement + angularDisplacementPerImpulse;
 }
