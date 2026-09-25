@@ -80,15 +80,17 @@ void SdCardService::saveDeltaTimeTask(void *parameters)
 {
     {
         const auto *const params = static_cast<const SdCardService::SdCardTaskParameters *>(parameters);
+        // Copy before the slow SD writes, as the next save overwrites the shared parameters
+        const auto deltaTimes = params->deltaTimes;
 
         if (params->logFile)
         {
-            for (const auto &deltaTime : params->deltaTimes)
+            for (const auto &deltaTime : deltaTimes)
             {
                 params->logFile.println(deltaTime);
             }
             const auto safeFlushPeriod = 30'000U;
-            if (params->deltaTimes.back() > safeFlushPeriod)
+            if (deltaTimes.back() > safeFlushPeriod)
             {
                 params->logFile.flush();
             }
@@ -108,7 +110,7 @@ void SdCardService::saveDeltaTime(const vector<unsigned long> &deltaTimes)
 
     const auto stackCoreSize = 2'048U;
 
-    xTaskCreatePinnedToCore(
+    const auto result = xTaskCreatePinnedToCore(
         saveDeltaTimeTask,
         "saveDeltaTimeTask",
         stackCoreSize,
@@ -116,6 +118,11 @@ void SdCardService::saveDeltaTime(const vector<unsigned long> &deltaTimes)
         1,
         nullptr,
         0);
+
+    if (result != pdPASS)
+    {
+        Log.warningln("Failed to start SD card delta time task");
+    }
 }
 
 bool SdCardService::isLogFileOpen() const

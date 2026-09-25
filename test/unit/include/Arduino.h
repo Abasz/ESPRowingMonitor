@@ -18,6 +18,8 @@ using TaskFunction_t = void (*)(void *);
 using TaskHandle_t = void *;
 using voidFuncPtr = void (*)(void);
 
+#define pdPASS 1
+
 struct hw_timer_t;
 struct portMUX_TYPE;
 enum esp_mac_type_t : unsigned char;

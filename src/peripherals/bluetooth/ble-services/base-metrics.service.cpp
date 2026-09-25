@@ -65,7 +65,7 @@ void BaseMetricsBleService::broadcastBaseMetrics(const BleMetricsModel::BleMetri
 
     const auto coreStackSize = 2'528U;
 
-    xTaskCreatePinnedToCore(
+    const auto result = xTaskCreatePinnedToCore(
         BaseMetricsBleService::broadcastTask,
         "notifyClients",
         coreStackSize,
@@ -73,6 +73,11 @@ void BaseMetricsBleService::broadcastBaseMetrics(const BleMetricsModel::BleMetri
         1,
         nullptr,
         0);
+
+    if (result != pdPASS)
+    {
+        Log.warningln("Failed to start base metrics broadcast task");
+    }
 }
 
 const std::vector<unsigned char> &BaseMetricsBleService::getClientIds() const
@@ -86,6 +91,7 @@ void BaseMetricsBleService::cscTask(void *parameters)
 {
     {
         const auto *const params = static_cast<const BaseMetricsBleService::BaseMetricsParams *>(parameters);
+        // No copy needed, the shared parameters are only read before the first BLE call
 
         const auto secInMicroSec = 1e6L;
         const auto revTime = static_cast<unsigned short>(std::lroundl((params->data.revTime / secInMicroSec) * 1'024) % USHRT_MAX);
@@ -119,6 +125,7 @@ void BaseMetricsBleService::pscTask(void *parameters)
 {
     {
         const auto *const params = static_cast<const BaseMetricsBleService::BaseMetricsParams *>(parameters);
+        // No copy needed, the shared parameters are only read before the first BLE call
 
         const auto secInMicroSec = 1e6L;
         const auto revTime = static_cast<unsigned short>(std::lroundl((params->data.revTime / secInMicroSec) * 2'048) % USHRT_MAX);
@@ -157,6 +164,7 @@ void BaseMetricsBleService::ftmsTask(void *parameters)
 {
     {
         const auto *const params = static_cast<const BaseMetricsBleService::BaseMetricsParams *>(parameters);
+        // No copy needed, the shared parameters are only read before the first BLE call
 
         const auto secInMicroSec = 1e6L;
         const auto dragFactor = static_cast<unsigned short>(std::lround(params->data.dragCoefficient * 1e6));
