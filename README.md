@@ -135,7 +135,7 @@ Please note that, for this monitor to function correctly, you need to measure th
 
 ### Impulse detection
 
-All the metrics calculated are based on measuring the time between two consecutive impulses. Time is registered via an interrupt that is triggered by the reed/hall sensor connected to the ESP32 MCU. Basically, the ISR gets the current timestamp in microseconds and calculates the delta since the previous interrupt (as well as counts the number of times the ISR is triggered). This information is then fed into the stroke detection algorithm.
+All the metrics calculated are based on measuring the time between two consecutive impulses. Time is registered by the MCPWM capture peripheral of the ESP32 MCU, which latches a hardware timestamp on the falling edge of the reed/hall sensor signal, so the measurement is largely unaffected by interrupt latency. The capture interrupt converts this timestamp to microseconds and calculates the delta since the previous impulse (as well as counts the number of impulses). This information is then fed into the stroke detection algorithm.
 
 One advantage of the ESP32 ISR is that it is real-time (compared to ORM's polling strategy), which in theory would make this solution more accurate. However, testing showed that any deviation of the data produced by ORM and ESP Rowing Monitor is within the margin of error. So there is no real evidence that this added accuracy can be translated into an apparent improvement of the data quality. Actually, due to some noise filtering that ORM has, ORM may be a better choice for certain setups (mostly machines that produce quite some noise).
 

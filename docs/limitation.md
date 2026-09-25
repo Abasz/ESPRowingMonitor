@@ -71,6 +71,10 @@ Unlike ORM, the ESP Rowing Monitor has limited noise filtering capabilities on t
 
 Please see [Sensor signal filter settings](settings.md#sensor-signal-filter-settings) for more details.
 
+## Impulse timing
+
+Impulse timestamps are latched in hardware by the MCPWM capture peripheral, so they are largely unaffected by interrupt latency. The capture timestamps are aligned to the system clock at the first impulse, so the first few impulses of a session may still carry some interrupt latency error. The capture interrupt is held off while the flash is being written (e.g. saving settings). A single impulse in such a window keeps its correct timestamp, but if two or more impulses arrive in the same window only the last one is registered. The first impulse after more than 50 seconds of inactivity is timed by the system clock instead of the capture timer, as the capture counter wraps around every 53.69 seconds.
+
 ## BLE and connectivity
 
 The ESP Rowing Monitor does not support heart rate monitors directly, but it is possible to add heart rate monitor capabilities through the WebGUI (with some limitations) using the browser BLE API.

@@ -23,7 +23,8 @@ void FlywheelService::setup(const RowerProfile::MachineSettings machineSettings,
     rotationDebounceTimeMin = sensorSignalSettings.rotationDebounceTimeMin;
 #endif
 
-    pinMode(Configurations::sensorPinNumber, INPUT_PULLUP);
+    Log.verboseln("Setup rotation capture");
+    setupRotationCapture();
     Log.verboseln("Attach interrupt");
     attachRotationInterrupt();
 }

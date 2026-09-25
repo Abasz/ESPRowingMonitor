@@ -12,6 +12,11 @@
 
 fakeit::Mock<Globals> mockGlobals;
 
+void setupRotationCapture()
+{
+    mockGlobals.get().setupRotationCapture();
+}
+
 void attachRotationInterrupt()
 {
     mockGlobals.get().attachRotationInterrupt();

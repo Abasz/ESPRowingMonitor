@@ -1,15 +1,21 @@
 #include <array>
+#include <cstdint>
 #include <cstdio>
 #include <string>
 
+#include "driver/gpio.h"
+#include "driver/mcpwm_cap.h"
 #include "esp_check.h"
 #include "esp_err.h"
 #include "esp_mac.h"
+#include "esp_timer.h"
+#include "soc/soc.h"
 
 #include "Arduino.h"
 
 #include "globals.h"
 
+#include "./utils/capture-clock.h"
 #include "./utils/configuration.h"
 
 Preferences preferences;
@@ -37,19 +43,77 @@ PeripheralsController peripheralController(bleController, sdCardService, eepromS
 StrokeController strokeController(strokeService, flywheelService, eepromService);
 PowerManagerController powerManagerController(powerManagerService);
 
-void IRAM_ATTR rotationInterrupt()
+namespace
 {
-    flywheelService.processRotation(micros());
+    CaptureClock captureClock;
+    mcpwm_cap_channel_handle_t rotationCaptureChannel = nullptr;
+    bool isRotationCaptureEnabled = false;
+
+    bool onRotationCapture(mcpwm_cap_channel_handle_t /* channel */, const mcpwm_capture_event_data_t *const eventData, void * /* userData */)
+    {
+        const auto now = captureClock.toMicros(eventData->cap_value, static_cast<unsigned long long>(esp_timer_get_time()));
+        flywheelService.processRotation(static_cast<unsigned long>(now));
+
+        return false;
+    }
+}
+
+void setupRotationCapture()
+{
+    static_assert(APB_CLK_FREQ == CaptureClock::resolutionHz, "Capture clock resolution must match the APB clock");
+
+    mcpwm_cap_timer_handle_t captureTimer = nullptr;
+    const mcpwm_capture_timer_config_t timerConfig{
+        .group_id = 0,
+        .clk_src = MCPWM_CAPTURE_CLK_SRC_APB,
+    };
+    ESP_ERROR_CHECK(mcpwm_new_capture_timer(&timerConfig, &captureTimer));
+
+    // This is an out-parameter, so the pointer type must match the driver's uint32_t exactly, because pointers don't convert. Need this to be fixed length type to keep all toolchains happy
+    std::uint32_t resolutionHz = 0U;
+    ESP_ERROR_CHECK(mcpwm_capture_timer_get_resolution(captureTimer, &resolutionHz));
+    ESP_ERROR_CHECK(resolutionHz == CaptureClock::resolutionHz ? ESP_OK : ESP_ERR_INVALID_STATE);
+
+    const mcpwm_capture_channel_config_t channelConfig{
+        .gpio_num = Configurations::sensorPinNumber,
+        .prescale = 1U,
+        .flags = {.neg_edge = 1U},
+    };
+    ESP_ERROR_CHECK(mcpwm_new_capture_channel(captureTimer, &channelConfig, &rotationCaptureChannel));
+    if constexpr (GPIO_IS_VALID_OUTPUT_GPIO(Configurations::sensorPinNumber))
+    {
+        ESP_ERROR_CHECK(gpio_pullup_en(Configurations::sensorPinNumber));
+    }
+
+    const mcpwm_capture_event_callbacks_t callbacks{
+        .on_cap = onRotationCapture,
+    };
+    ESP_ERROR_CHECK(mcpwm_capture_channel_register_event_callbacks(rotationCaptureChannel, &callbacks, nullptr));
+
+    ESP_ERROR_CHECK(mcpwm_capture_timer_enable(captureTimer));
+    ESP_ERROR_CHECK(mcpwm_capture_timer_start(captureTimer));
 }
 
 void attachRotationInterrupt()
 {
-    attachInterrupt(digitalPinToInterrupt(Configurations::sensorPinNumber), rotationInterrupt, FALLING);
+    if (isRotationCaptureEnabled)
+    {
+        return;
+    }
+
+    ESP_ERROR_CHECK(mcpwm_capture_channel_enable(rotationCaptureChannel));
+    isRotationCaptureEnabled = true;
 }
 
 void detachRotationInterrupt()
 {
-    detachInterrupt(digitalPinToInterrupt(Configurations::sensorPinNumber));
+    if (!isRotationCaptureEnabled)
+    {
+        return;
+    }
+
+    ESP_ERROR_CHECK(mcpwm_capture_channel_disable(rotationCaptureChannel));
+    isRotationCaptureEnabled = false;
 }
 
 void restartWithDelay(const unsigned long millis)

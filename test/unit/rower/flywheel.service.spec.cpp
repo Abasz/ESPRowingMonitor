@@ -15,7 +15,6 @@
 
 #include "../../../src/rower/flywheel.service.h"
 #include "../../../src/rower/stroke.model.h"
-#include "../../../src/utils/configuration.h"
 #include "../../../src/utils/settings.model.h"
 
 struct portMUX_TYPE;
@@ -34,6 +33,7 @@ TEST_CASE("FlywheelService", "[rower]")
     mockGlobals.Reset();
     mockArduino.Reset();
 
+    Fake(Method(mockGlobals, setupRotationCapture));
     Fake(Method(mockGlobals, attachRotationInterrupt));
 
     std::vector<portMUX_TYPE *> enteredLocks;
@@ -43,16 +43,21 @@ TEST_CASE("FlywheelService", "[rower]")
     When(Method(mockArduino, vPortExitCriticalSafe)).AlwaysDo([&exitedLocks](portMUX_TYPE *const mux)
                                                               { exitedLocks.push_back(mux); });
 
-    SECTION("setup method should setup interrupts")
+    SECTION("setup method should")
     {
-        Fake(Method(mockArduino, pinMode));
-
         FlywheelService flywheelService;
 
         flywheelService.setup(RowerProfile::MachineSettings{}, RowerProfile::SensorSignalSettings{});
 
-        Verify(Method(mockGlobals, attachRotationInterrupt)).Once();
-        Verify(Method(mockArduino, pinMode).Using(Configurations::sensorPinNumber, INPUT_PULLUP)).Once();
+        SECTION("setup rotation capture")
+        {
+            Verify(Method(mockGlobals, setupRotationCapture)).Once();
+        }
+
+        SECTION("attach rotation interrupt after capture setup")
+        {
+            Verify(Method(mockGlobals, setupRotationCapture) + Method(mockGlobals, attachRotationInterrupt)).Once();
+        }
     }
 
     SECTION("processRotation method")

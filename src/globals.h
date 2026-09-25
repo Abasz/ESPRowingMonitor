@@ -54,8 +54,7 @@ extern BluetoothController bleController;
 
 extern PeripheralsController peripheralController;
 
-void rotationInterrupt();
-
+void setupRotationCapture();
 void attachRotationInterrupt();
 void detachRotationInterrupt();
 

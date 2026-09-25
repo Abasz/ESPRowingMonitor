@@ -8,6 +8,7 @@ extern FlywheelService flywheelService;
 extern StrokeService strokeService;
 extern StrokeController strokeController;
 
+void setupRotationCapture();
 void attachRotationInterrupt();
 
 consteval bool isOdd(unsigned long number)

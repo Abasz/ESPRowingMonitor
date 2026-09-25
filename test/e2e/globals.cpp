@@ -10,6 +10,10 @@ FlywheelService flywheelService;
 StrokeService strokeService;
 StrokeController strokeController(strokeService, flywheelService, mockEEPROMService.get());
 
+void setupRotationCapture()
+{
+}
+
 void attachRotationInterrupt()
 {
 }
