@@ -51,7 +51,7 @@ std::string generateSerial()
 
     // Most efficient way to format without memory size issue with <format> header
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    snprintf(serial.data(), addressStringSize + 1,
+    std::snprintf(serial.data(), addressStringSize + 1,
              "%02X%02X%02X",
              mac.at(3), mac.at(4), mac.at(5));
 

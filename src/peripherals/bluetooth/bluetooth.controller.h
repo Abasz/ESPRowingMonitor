@@ -17,8 +17,6 @@ class IOtaBleService;
 class IOtaUpdaterService;
 class ISettingsBleService;
 
-using std::vector;
-
 class BluetoothController final : public IBluetoothController
 {
     IEEPROMService &eepromService;
@@ -38,7 +36,7 @@ class BluetoothController final : public IBluetoothController
 
     BleMetricsModel::BleMetricsData bleData = {};
 
-    vector<unsigned long> bleDeltaTimes;
+    std::vector<unsigned long> bleDeltaTimes;
 
     void setupBleDevice();
     void setupServices();

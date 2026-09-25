@@ -9,8 +9,6 @@
 
 #include "./sd-card.service.interface.h"
 
-using std::vector;
-
 class SdCardService final : public ISdCardService
 {
     SdFat32 sd;
@@ -19,7 +17,7 @@ class SdCardService final : public ISdCardService
     struct SdCardTaskParameters
     {
         File32 &logFile;
-        vector<unsigned long> deltaTimes;
+        std::vector<unsigned long> deltaTimes;
     } sdCardTaskParameters;
 
     static void saveDeltaTimeTask(void *parameters);
@@ -35,6 +33,6 @@ public:
     SdCardService &operator=(SdCardService &&) = delete;
 
     void setup() override;
-    void saveDeltaTime(const vector<unsigned long> &deltaTime) override;
+    void saveDeltaTime(const std::vector<unsigned long> &deltaTime) override;
     [[nodiscard]] bool isLogFileOpen() const override;
 };

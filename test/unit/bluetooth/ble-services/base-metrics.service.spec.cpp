@@ -411,7 +411,7 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
         baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::CscService);
 
         const std::vector<unsigned char> expectedClientIds{0, 1};
-        std::ranges::for_each(cbegin(expectedClientIds), cend(expectedClientIds), [&mockBaseMetricsCharacteristic](unsigned char clientId)
+        std::ranges::for_each(std::cbegin(expectedClientIds), std::cend(expectedClientIds), [&mockBaseMetricsCharacteristic](unsigned char clientId)
                               { mockBaseMetricsCharacteristic.get().subscribe(clientId, 1); });
 
         const auto clientIds = baseMetricsBleService.getClientIds();
@@ -643,9 +643,9 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
                     .dragCoefficient = 110 / 1e6,
                 };
 
-                const auto distance = static_cast<unsigned int>(lround(metricsStopped.distance / 100U));
-                const auto avgStrokePower = static_cast<short>(lround(metricsStopped.avgStrokePower));
-                const auto dragFactor = static_cast<unsigned short>(lround(metricsStopped.dragCoefficient * 1e6));
+                const auto distance = static_cast<unsigned int>(std::lround(metricsStopped.distance / 100U));
+                const auto avgStrokePower = static_cast<short>(std::lround(metricsStopped.avgStrokePower));
+                const auto dragFactor = static_cast<unsigned short>(std::lround(metricsStopped.dragCoefficient * 1e6));
                 const auto strokeRate = static_cast<unsigned char>(0);
                 const auto pace500m = static_cast<unsigned short>(0);
 

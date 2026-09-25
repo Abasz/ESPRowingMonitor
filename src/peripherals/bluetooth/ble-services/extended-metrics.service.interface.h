@@ -6,8 +6,6 @@
 
 #include "../../../utils/configuration.h"
 
-using std::vector;
-
 class IExtendedMetricBleService
 {
 protected:
@@ -16,9 +14,9 @@ protected:
 public:
     virtual NimBLEService *setup(NimBLEServer *server) = 0;
 
-    [[nodiscard]] virtual const vector<unsigned char> &getHandleForcesClientIds() const = 0;
-    [[nodiscard]] virtual const vector<unsigned char> &getDeltaTimesClientIds() const = 0;
-    [[nodiscard]] virtual const vector<unsigned char> &getExtendedMetricsClientIds() const = 0;
+    [[nodiscard]] virtual const std::vector<unsigned char> &getHandleForcesClientIds() const = 0;
+    [[nodiscard]] virtual const std::vector<unsigned char> &getDeltaTimesClientIds() const = 0;
+    [[nodiscard]] virtual const std::vector<unsigned char> &getExtendedMetricsClientIds() const = 0;
 
     [[nodiscard]] virtual unsigned short calculateMtu(const std::vector<unsigned char> &clientIds) const = 0;
 

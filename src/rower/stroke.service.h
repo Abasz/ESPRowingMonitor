@@ -71,10 +71,10 @@ class StrokeService final : public IStrokeService
     Configurations::precision currentAngularAcceleration = 0;
     Configurations::precision currentTorque = 0;
     Configurations::precision torqueBeforeFlank = 0;
-    vector<float> driveHandleForces;
+    std::vector<float> driveHandleForces;
 
-    vector<WeightedAverageSeries> angularVelocityMatrix;
-    vector<WeightedAverageSeries> angularAccelerationMatrix;
+    std::vector<WeightedAverageSeries> angularVelocityMatrix;
+    std::vector<WeightedAverageSeries> angularAccelerationMatrix;
 
     TSLinearSeries deltaTimes = TSLinearSeries(RowerProfile::Defaults::impulseDataArrayLength, Configurations::defaultAllocationCapacity);
     OLSLinearSeries deltaTimesSlopes = OLSLinearSeries(RowerProfile::Defaults::impulseDataArrayLength, Configurations::defaultAllocationCapacity);

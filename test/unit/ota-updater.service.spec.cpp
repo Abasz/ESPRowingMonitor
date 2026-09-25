@@ -5,6 +5,7 @@
 #include <functional>
 #include <initializer_list>
 #include <iterator>
+#include <ranges>
 #include <span>
 #include <utility>
 #include <vector>
@@ -67,7 +68,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
     Fake(Method(mockUpdate, setMD5));
     Fake(Method(mockUpdate, end));
 
-    Fake(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)));
+    Fake(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)));
     Fake(Method(mockTxCharacteristic, notify));
 
     OtaUpdaterService otaService;
@@ -111,14 +112,14 @@ TEST_CASE("OtaUpdaterService", "[ota]")
             const auto expectedResult = std::vector<unsigned char>{std::to_underlying(OtaResponseOpCodes::IncorrectFormat)};
             std::vector<unsigned char> resultResponse;
 
-            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                              { 
                             const auto temp = std::span<const unsigned char>(data, length);
                             resultResponse.push_back(temp[0]); });
 
             otaService.onData(emptyRequest, 256);
 
-            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
             VerifyNoOtherInvocations(mockUpdate);
 
             REQUIRE_THAT(resultResponse, Catch::Matchers::Equals(expectedResult));
@@ -129,14 +130,14 @@ TEST_CASE("OtaUpdaterService", "[ota]")
             const auto expectedResult = std::vector<unsigned char>{std::to_underlying(OtaResponseOpCodes::IncorrectFormat)};
             std::vector<unsigned char> resultResponse;
 
-            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                              { 
                             const auto temp = std::span<const unsigned char>(data, length);
                             resultResponse.push_back(temp[0]); });
 
             otaService.onData(invalidRequest, 256);
 
-            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
 
             VerifyNoOtherInvocations(mockUpdate);
 
@@ -146,10 +147,10 @@ TEST_CASE("OtaUpdaterService", "[ota]")
         SECTION("should terminate update on OtaRequestOpCodes::Abort request OpCode and send OtaResponseOpCodes::Ok")
         {
             std::vector<unsigned char> otaResponseOpCodes;
-            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&otaResponseOpCodes](const unsigned char *data, size_t length)
+            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&otaResponseOpCodes](const unsigned char *data, std::size_t length)
                                                                                                                                              { 
                             const auto temp = std::span<const unsigned char>(data, length);
-                            otaResponseOpCodes.insert(cend(otaResponseOpCodes), cbegin(temp), cend(temp)); });
+                            otaResponseOpCodes.insert(std::cend(otaResponseOpCodes), std::cbegin(temp), std::cend(temp)); });
 
             otaService.onData(abortRequest, 256);
 
@@ -167,10 +168,10 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                 const auto expectedMtu = 20 + blePackageHeaderSize + sizeof(OtaRequestOpCodes);
                 std::vector<unsigned char> resultResponse;
 
-                When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                 { 
                             const auto temp = std::span<const unsigned char>(data, length);
-                            resultResponse.insert(cend(resultResponse), cbegin(temp) + 1, cbegin(temp) + 1 + sizeof(unsigned int)); });
+                            resultResponse.insert(std::cend(resultResponse), std::ranges::next(std::cbegin(temp), 1), std::ranges::next(std::cbegin(temp), 1 + sizeof(unsigned int))); });
 
                 otaService.onData(beginRequest, expectedMtu);
 
@@ -194,14 +195,14 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                 const auto expectedResult = std::to_underlying(OtaResponseOpCodes::IncorrectFormat);
                 std::vector<unsigned char> resultResponse;
 
-                When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                  { 
                             const auto temp = std::span<const unsigned char>(data, length);
                             resultResponse.push_back(temp[0]); });
 
                 otaService.onData(invalidBeginRequest, 256);
 
-                Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+                Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
                 Verify(Method(mockUpdate, isRunning)).Any();
                 VerifyNoOtherInvocations(mockUpdate);
 
@@ -237,10 +238,10 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                         When(Method(mockUpdate, begin)).Return(false);
                         When(Method(mockUpdate, getError)).Return(UPDATE_ERROR_SIZE);
 
-                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                         {
                          const auto temp = std::span<const unsigned char>(data, length);
-                         resultResponse.insert(cend(resultResponse), cbegin(temp), cend(temp)); });
+                         resultResponse.insert(std::cend(resultResponse), std::cbegin(temp), std::cend(temp)); });
 
                         otaService.onData(beginRequest, 256);
 
@@ -255,10 +256,10 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                         When(Method(mockUpdate, begin)).Return(false);
                         When(Method(mockUpdate, getError)).Return(UPDATE_ERROR_NO_PARTITION);
 
-                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                         {
                          const auto temp = std::span<const unsigned char>(data, length);
-                         resultResponse.insert(cend(resultResponse), cbegin(temp), cend(temp)); });
+                         resultResponse.insert(std::cend(resultResponse), std::cbegin(temp), std::cend(temp)); });
 
                         otaService.onData(beginRequest, 256);
 
@@ -273,10 +274,10 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                         When(Method(mockUpdate, begin)).Return(false);
                         When(Method(mockUpdate, getError)).Return(UPDATE_ERROR_BAD_ARGUMENT);
 
-                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                         { 
                          const auto temp = std::span<const unsigned char>(data, length);
-                         resultResponse.insert(cend(resultResponse), cbegin(temp), cend(temp)); });
+                         resultResponse.insert(std::cend(resultResponse), std::cbegin(temp), std::cend(temp)); });
 
                         otaService.onData(beginRequest, 256);
 
@@ -303,10 +304,10 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                         const auto expectedBufferSize = expectedPerPackageSize * bufferCapacity;
                         std::vector<unsigned char> resultResponse;
 
-                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length))).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                         {
                          const auto temp = std::span<const unsigned char>(data, length);
-                         resultResponse.insert(cend(resultResponse), cbegin(temp), cend(temp)); });
+                         resultResponse.insert(std::cend(resultResponse), std::cbegin(temp), std::cend(temp)); });
 
                         otaService.onData(beginRequest, mtu);
 
@@ -330,7 +331,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                 const auto expectedResult = std::to_underlying(OtaResponseOpCodes::NotOk);
                 std::vector<unsigned char> resultResponse;
 
-                When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                  { 
                                  const auto temp = std::span<const unsigned char>(data, length);
                                  resultResponse.push_back(temp[0]); });
@@ -338,7 +339,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
 
                 otaService.onData(packageRequest, 256);
 
-                Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+                Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
                 Verify(Method(mockUpdate, isRunning)).Any();
                 VerifyNoOtherInvocations(mockUpdate);
 
@@ -353,7 +354,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                 const auto expectedBufferSize = (mtu - blePackageHeaderSize - sizeof(OtaRequestOpCodes)) * bufferCapacity;
 
                 std::vector<unsigned char> packageData(expectedBufferSize);
-                std::ranges::fill(begin(packageData), end(packageData), 1);
+                std::ranges::fill(packageData, 1);
                 NimBLEAttValue flushPackageRequest{std::to_underlying(OtaRequestOpCodes::Package)};
                 flushPackageRequest.insert(packageData);
                 std::vector<unsigned char> resultResponse;
@@ -364,7 +365,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                 SECTION("should write to the buffer until its full")
                 {
                     std::vector<unsigned char> packageDataSmall(expectedBufferSize - 1);
-                    std::ranges::fill(begin(packageDataSmall), end(packageDataSmall), 1);
+                    std::ranges::fill(packageDataSmall, 1);
                     NimBLEAttValue noFlushPackageRequest{std::to_underlying(OtaRequestOpCodes::Package)};
                     noFlushPackageRequest.insert(packageDataSmall);
 
@@ -388,14 +389,14 @@ TEST_CASE("OtaUpdaterService", "[ota]")
 
                 SECTION("should send OtaResponseOpCodes::Ok after writing to OTA partition")
                 {
-                    When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                    When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                      { 
                                      const auto temp = std::span<const unsigned char>(data, length);
                                      resultResponse.push_back(temp[0]); });
 
                     otaService.onData(flushPackageRequest, mtu);
 
-                    Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+                    Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
 
                     REQUIRE_THAT(resultResponse, Catch::Matchers::SizeIs(sizeof(OtaResponseOpCodes)));
                     REQUIRE(resultResponse[0] == std::to_underlying(OtaResponseOpCodes::Ok));
@@ -405,14 +406,14 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                 {
                     When(Method(mockUpdate, hasError)).Return(true);
                     When(Method(mockUpdate, getError)).Return(UPDATE_ERROR_MAGIC_BYTE);
-                    When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                    When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                      { 
                                      const auto temp = std::span<const unsigned char>(data, length);
                                      resultResponse.push_back(temp[0]); });
 
                     otaService.onData(flushPackageRequest, mtu);
 
-                    Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+                    Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
 
                     REQUIRE_THAT(resultResponse, Catch::Matchers::SizeIs(sizeof(OtaResponseOpCodes)));
                     REQUIRE(resultResponse[0] == std::to_underlying(OtaResponseOpCodes::ChecksumError));
@@ -422,14 +423,14 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                 {
                     When(Method(mockUpdate, hasError)).Return(true);
                     When(Method(mockUpdate, getError)).Return(UPDATE_ERROR_ERASE);
-                    When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                    When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                      { 
                                      const auto temp = std::span<const unsigned char>(data, length);
                                      resultResponse.push_back(temp[0]); });
 
                     otaService.onData(flushPackageRequest, mtu);
 
-                    Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+                    Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
 
                     REQUIRE_THAT(resultResponse, Catch::Matchers::SizeIs(sizeof(OtaResponseOpCodes)));
                     REQUIRE(resultResponse[0] == std::to_underlying(OtaResponseOpCodes::InternalStorageError));
@@ -445,7 +446,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
             const auto expectedResult = std::to_underlying(OtaResponseOpCodes::NotOk);
             std::vector<unsigned char> resultResponse;
 
-            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                              { 
                              const auto temp = std::span<const unsigned char>(data, length);
                              resultResponse.push_back(temp[0]); });
@@ -453,7 +454,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
 
             otaService.onData(invalidEndRequest, 256);
 
-            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
             Verify(Method(mockUpdate, isRunning)).Any();
             VerifyNoOtherInvocations(mockUpdate);
 
@@ -466,12 +467,12 @@ TEST_CASE("OtaUpdaterService", "[ota]")
             const auto expectedResult = std::to_underlying(OtaResponseOpCodes::IncorrectFormat);
             std::vector<unsigned char> resultResponse;
             std::vector<unsigned char> md5Hash(ESP_ROM_MD5_DIGEST_LEN + 1);
-            std::ranges::fill(begin(md5Hash), end(md5Hash), 1);
+            std::ranges::fill(md5Hash, 1);
             NimBLEAttValue tooLongEndRequest{std::to_underlying(OtaRequestOpCodes::End)};
             tooLongEndRequest.insert(md5Hash);
 
             When(Method(mockUpdate, isRunning)).AlwaysReturn(true);
-            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+            When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                              { 
                              const auto temp = std::span<const unsigned char>(data, length);
                              resultResponse.push_back(temp[0]); });
@@ -479,7 +480,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
             otaService.onData(invalidEndRequest, 256);
             otaService.onData(tooLongEndRequest, 256);
 
-            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Twice();
+            Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Twice();
             Verify(Method(mockUpdate, isRunning)).Any();
             VerifyNoOtherInvocations(mockUpdate);
 
@@ -528,7 +529,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                         const auto expectedResult = std::to_underlying(OtaResponseOpCodes::ChecksumError);
                         std::vector<unsigned char> resultResponse;
 
-                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                          { 
                                          const auto temp = std::span<const unsigned char>(data, length);
                                          resultResponse.push_back(temp[0]); });
@@ -536,7 +537,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
 
                         otaService.onData(endRequest, 256);
 
-                        Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+                        Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
 
                         REQUIRE_THAT(resultResponse, Catch::Matchers::SizeIs(sizeof(OtaResponseOpCodes)));
                         REQUIRE(resultResponse[0] == expectedResult);
@@ -547,7 +548,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                         const auto expectedResult = std::to_underlying(OtaResponseOpCodes::NotOk);
                         std::vector<unsigned char> resultResponse;
 
-                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                          { 
                                          const auto temp = std::span<const unsigned char>(data, length);
                                          resultResponse.push_back(temp[0]); });
@@ -555,7 +556,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
 
                         otaService.onData(endRequest, 256);
 
-                        Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).Once();
+                        Verify(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).Once();
 
                         REQUIRE_THAT(resultResponse, Catch::Matchers::SizeIs(sizeof(OtaResponseOpCodes)));
                         REQUIRE(resultResponse[0] == expectedResult);
@@ -571,7 +572,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                         const auto expectedResult = std::to_underlying(OtaResponseOpCodes::Ok);
                         std::vector<unsigned char> resultResponse;
 
-                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, size_t length)
+                        When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)
                                                                                                                                                          { 
                                          const auto temp = std::span<const unsigned char>(data, length);
                                          resultResponse.push_back(temp[0]); });

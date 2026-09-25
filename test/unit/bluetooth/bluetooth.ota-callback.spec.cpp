@@ -59,7 +59,7 @@ TEST_CASE("OtaRxCallbacks onWrite method should", "[ota]")
         When(Method(mockOtaService, onData)).Do([&resultValue](const NimBLEAttValue &data, unsigned short)
                                                 { 
                                                     const auto temp = std::span<const unsigned char>(data.data(), data.size());
-                                                    resultValue.insert(cend(resultValue), cbegin(temp), cend(temp)); });
+                                                    resultValue.insert(std::cend(resultValue), std::cbegin(temp), std::cend(temp)); });
 
         otaCallback.onWrite(&mockOtaRxCharacteristic.get(), mockConnectionInfo.get());
 

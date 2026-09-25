@@ -6,8 +6,6 @@
 #include "../configuration.h"
 #include "./series.h"
 
-using std::vector;
-
 class TSQuadraticSeries
 {
     unsigned char maxSeriesLength;
@@ -18,7 +16,7 @@ class TSQuadraticSeries
     Configurations::precision a = 0;
     Configurations::precision b = 0;
     Configurations::precision c = 0;
-    vector<vector<Configurations::precision>> seriesA;
+    std::vector<std::vector<Configurations::precision>> seriesA;
     Series seriesX;
     Series seriesY;
 

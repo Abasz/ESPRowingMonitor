@@ -17,9 +17,7 @@
 #include "../ble-metrics.model.h"
 #include "../callbacks/subscription-manager.callbacks.h"
 
-using std::vector;
-
-void ExtendedMetricBleService::broadcastHandleForces(const vector<float> &handleForces)
+void ExtendedMetricBleService::broadcastHandleForces(const std::vector<float> &handleForces)
 {
     ASSERT_SETUP_CALLED(handleForcesParams.characteristic);
 
@@ -46,7 +44,7 @@ void ExtendedMetricBleService::broadcastHandleForces(const vector<float> &handle
     }
 }
 
-void ExtendedMetricBleService::broadcastDeltaTimes(const vector<unsigned long> &deltaTimes)
+void ExtendedMetricBleService::broadcastDeltaTimes(const std::vector<unsigned long> &deltaTimes)
 {
     ASSERT_SETUP_CALLED(deltaTimesParams.characteristic);
 
@@ -137,16 +135,16 @@ void ExtendedMetricBleService::HandleForcesParams::task(void *parameters)
 
         const std::span<const std::byte> byteView = std::as_bytes(std::span<const float>(handleForces));
 
-        const size_t chunkSizeInBytes = chunkSize * sizeof(float);
-        const size_t totalBytes = byteView.size_bytes();
-        const size_t split = (totalBytes + chunkSizeInBytes - 1) / chunkSizeInBytes;
+        const std::size_t chunkSizeInBytes = chunkSize * sizeof(float);
+        const std::size_t totalBytes = byteView.size_bytes();
+        const std::size_t split = (totalBytes + chunkSizeInBytes - 1) / chunkSizeInBytes;
 
         Log.verboseln("Chunk size(bytes): %u, number of chunks: %u", chunkSizeInBytes, split);
 
         std::vector<std::byte> buffer;
         buffer.reserve(chunkSizeInBytes + 2);
 
-        size_t chunkIndex = 1;
+        std::size_t chunkIndex = 1;
         for (const auto &chunk : byteView | std::views::chunk(chunkSizeInBytes))
         {
             buffer.clear();
@@ -154,7 +152,7 @@ void ExtendedMetricBleService::HandleForcesParams::task(void *parameters)
             buffer.push_back(static_cast<std::byte>(split));
             buffer.push_back(static_cast<std::byte>(chunkIndex++));
 
-            buffer.insert(cend(buffer), cbegin(chunk), cend(chunk));
+            buffer.insert(std::cend(buffer), std::cbegin(chunk), std::cend(chunk));
 
             params->characteristic->setValue(buffer);
             params->characteristic->notify();

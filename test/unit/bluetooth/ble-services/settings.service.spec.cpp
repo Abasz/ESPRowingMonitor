@@ -170,7 +170,7 @@ TEST_CASE("SettingsBleService", "[ble-service]")
 
             Verify(
                 OverloadedMethod(mockSettingsCharacteristic, setValue, void(const std::array<unsigned char, ISettingsBleService::settingsPayloadSize>))
-                    .Using(Eq(std::array<unsigned char, ISettingsBleService::settingsPayloadSize>{expectedInitialSettings})))
+                    .Using(Eq(expectedInitialSettings)))
                 .Once();
         }
 
@@ -428,7 +428,7 @@ TEST_CASE("SettingsBleService", "[ble-service]")
                 When(OverloadedMethod(mockStrokeSettingsCharacteristic, setValue, void(const std::array<unsigned char, ISettingsBleService::strokeSettingsPayloadSize>)))
                     .Do([&](const std::array<unsigned char, ISettingsBleService::strokeSettingsPayloadSize> &settings)
                         {
-                            strokeDetectionType = static_cast<StrokeDetectionType>(settings[0] & 0x03);
+                            strokeDetectionType = StrokeDetectionType{static_cast<unsigned char>(settings[0] & 0x03)};
                             impulseDataArrayLength = (settings[0] >> 2) & 0x1F;
                             minimumPoweredTorqueZero = static_cast<float>(static_cast<short>(settings[1] | settings[2] << 8)) / ISettingsBleService::poweredTorqueScale;
                             minimumDragTorqueZero = static_cast<float>(static_cast<short>(settings[3] | settings[4] << 8)) / ISettingsBleService::dragTorqueScale;

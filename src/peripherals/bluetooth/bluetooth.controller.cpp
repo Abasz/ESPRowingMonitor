@@ -90,11 +90,11 @@ void BluetoothController::setupBleDevice()
 {
     Log.verboseln("Initializing BLE device");
 
-    auto deviceName = std::string{Configurations::deviceName};
+    auto deviceName = std::string(Configurations::deviceName);
 
     if constexpr (Configurations::enableSerialInDeviceName)
     {
-        const auto serial = Configurations::serialNumber.empty() ? generateSerial() : std::string{Configurations::serialNumber};
+        const auto serial = Configurations::serialNumber.empty() ? generateSerial() : std::string(Configurations::serialNumber);
 
         deviceName.append("-");
         deviceName.append(serial);
@@ -209,7 +209,7 @@ void BluetoothController::notifyBattery(const unsigned char batteryLevel) const
     batteryBleService.broadcastBatteryLevel();
 }
 
-void BluetoothController::notifyNewDeltaTime(unsigned long deltaTime)
+void BluetoothController::notifyNewDeltaTime(const unsigned long deltaTime)
 {
     const auto &clientIds = extendedMetricsBleService.getDeltaTimesClientIds();
     if (clientIds.empty())
@@ -276,7 +276,7 @@ void BluetoothController::flushBleDeltaTimes(const unsigned short mtu = 512U)
 {
     extendedMetricsBleService.broadcastDeltaTimes(bleDeltaTimes);
 
-    vector<unsigned long> clear;
+    std::vector<unsigned long> clear;
     clear.reserve(mtu / sizeof(unsigned long) + 1U);
     bleDeltaTimes.swap(clear);
 

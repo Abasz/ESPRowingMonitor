@@ -1,9 +1,8 @@
 // IWYU pragma: no_include <format>
 // IWYU pragma: no_include <string>
+#include <algorithm>
 #include <array>
 #include <functional>
-#include <iterator>
-#include <numeric>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
@@ -121,10 +120,10 @@ TEST_CASE("FlywheelService", "[rower]")
             RowingDataModels::FlywheelData expected{
                 .rawImpulseCount = static_cast<unsigned long>(deltaTimes.size()),
                 .deltaTime = deltaTimes.back(),
-                .totalTime = std::accumulate(cbegin(deltaTimes), cend(deltaTimes), 0UL),
+                .totalTime = std::ranges::fold_left(deltaTimes, 0UL, std::plus{}),
                 .totalAngularDisplacement = (2 * PI) / RowerProfile::Defaults::impulsesPerRevolution * static_cast<double>(deltaTimes.size()),
-                .cleanImpulseTime = std::accumulate(cbegin(deltaTimes), cend(deltaTimes), 0UL),
-                .rawImpulseTime = std::accumulate(cbegin(deltaTimes), cend(deltaTimes), 0UL),
+                .cleanImpulseTime = std::ranges::fold_left(deltaTimes, 0UL, std::plus{}),
+                .rawImpulseTime = std::ranges::fold_left(deltaTimes, 0UL, std::plus{}),
             };
 
             FlywheelService flywheelService;

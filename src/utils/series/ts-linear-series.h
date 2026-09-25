@@ -7,8 +7,6 @@
 #include "../configuration.h"
 #include "./series.h"
 
-using std::vector;
-
 class TSLinearSeries
 {
     unsigned char maxSeriesLength;
@@ -21,7 +19,7 @@ class TSLinearSeries
 
     Series seriesX;
     Series seriesY;
-    vector<vector<Configurations::precision>> slopes;
+    std::vector<std::vector<Configurations::precision>> slopes;
 
     [[nodiscard]] Configurations::precision calculateSlope(unsigned char pointOne, unsigned char pointTwo) const;
 
@@ -47,7 +45,7 @@ public:
     [[nodiscard]] Configurations::precision median() const;
     Configurations::precision coefficientA();
     Configurations::precision coefficientB();
-    [[nodiscard]] size_t size() const;
+    [[nodiscard]] std::size_t size() const;
 
     void push(Configurations::precision pointX, Configurations::precision pointY);
     void reset();

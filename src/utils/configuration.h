@@ -42,7 +42,7 @@ public:
     static constexpr std::string_view deviceName = TOSTRING(DEVICE_NAME);
     static constexpr std::string_view modelNumber = TOSTRING(MODEL_NUMBER);
     static constexpr std::string_view serialNumber = SERIAL_NUMBER;
-    static constexpr std::string_view firmwareVersion{firmwareDateData.data(), firmwareDateData.size()};
+    static constexpr std::string_view firmwareVersion = std::string_view(firmwareDateData.data(), firmwareDateData.size());
     static constexpr std::string_view hardwareRevision = getHardwareRevision();
 
     // Hardware settings

@@ -6,8 +6,6 @@
 
 #include "./ota-updater.service.interface.h"
 
-using std::span;
-
 class NimBLECharacteristic;
 
 enum class OtaResponseOpCodes : unsigned char;
@@ -21,13 +19,13 @@ class OtaUpdaterService final : public IOtaUpdaterService
     const unsigned char blePackageHeaderSize = 3;
     const unsigned char bufferCapacity = 40;
 
-    void handleBegin(const span<const unsigned char> &payload);
-    void handlePackage(const span<const unsigned char> &payload);
-    void handleEnd(const span<const unsigned char> &payload);
+    void handleBegin(std::span<const unsigned char> payload);
+    void handlePackage(std::span<const unsigned char> payload);
+    void handleEnd(std::span<const unsigned char> payload);
     void handleInstall();
     void handleError(OtaResponseOpCodes errorCode);
     void send(unsigned char head);
-    void send(const unsigned char *data, size_t messageLength);
+    void send(const unsigned char *data, std::size_t messageLength);
     void setMtu(unsigned short newMtu);
     void terminateUpload();
     void flushBuffer();

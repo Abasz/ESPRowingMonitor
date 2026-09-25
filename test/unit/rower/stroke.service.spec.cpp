@@ -20,19 +20,14 @@
 #include "../../../src/utils/macros.h"
 #include "../../../src/utils/settings.model.h"
 
-using std::ifstream;
-using std::stof;
-using std::string;
-using std::vector;
-
 TEST_CASE("StrokeService")
 {
     const auto angularDisplacementPerImpulse = (2 * PI) / 3;
 
-    ifstream deltaTimesStream("test/unit/rower/test-data/stroke.service.spec.deltaTimes.txt");
+    std::ifstream deltaTimesStream("test/unit/rower/test-data/stroke.service.spec.deltaTimes.txt");
     REQUIRE(deltaTimesStream.good());
 
-    vector<unsigned long> deltaTimes;
+    std::vector<unsigned long> deltaTimes;
     const auto arraySize = 1'764;
     deltaTimes.reserve(arraySize);
 
@@ -232,25 +227,25 @@ TEST_CASE("StrokeService")
         CHECK(RowerProfile::Defaults::minimumRecoveryTime == 800'000);
     }
 
-    ifstream slopeStream("test/unit/rower/test-data/stroke.service.spec.slope.txt");
+    std::ifstream slopeStream("test/unit/rower/test-data/stroke.service.spec.slope.txt");
     REQUIRE(slopeStream.good());
 
-    ifstream torqueStream("test/unit/rower/test-data/stroke.service.spec.torque.txt");
+    std::ifstream torqueStream("test/unit/rower/test-data/stroke.service.spec.torque.txt");
     REQUIRE(torqueStream.good());
 
-    ifstream forceCurveStream("test/unit/rower/test-data/stroke.service.spec.forceCurves.txt");
+    std::ifstream forceCurveStream("test/unit/rower/test-data/stroke.service.spec.forceCurves.txt");
     REQUIRE(forceCurveStream.good());
 
-    ifstream dragFactorStream("test/unit/rower/test-data/stroke.service.spec.dragFactor.txt");
+    std::ifstream dragFactorStream("test/unit/rower/test-data/stroke.service.spec.dragFactor.txt");
     REQUIRE(dragFactorStream.good());
 
-    vector<double> slopes;
+    std::vector<double> slopes;
     slopes.reserve(arraySize - 1);
-    vector<double> torques;
+    std::vector<double> torques;
     torques.reserve(arraySize - 1);
-    vector<vector<float>> forceCurves;
+    std::vector<std::vector<float>> forceCurves;
     forceCurves.reserve(10);
-    vector<double> dragFactors;
+    std::vector<double> dragFactors;
     dragFactors.reserve(10);
 
     auto slope = 0.0;
@@ -271,22 +266,22 @@ TEST_CASE("StrokeService")
         dragFactors.push_back(dragFactor);
     }
 
-    string forceCurve;
+    std::string forceCurve;
     while (forceCurveStream >> forceCurve)
     {
-        size_t pos_start = 0;
-        size_t pos_end = 0;
-        string token;
-        vector<float> res;
+        std::size_t pos_start = 0;
+        std::size_t pos_end = 0;
+        std::string token;
+        std::vector<float> res;
 
-        while ((pos_end = forceCurve.find(',', pos_start)) != string::npos)
+        while ((pos_end = forceCurve.find(',', pos_start)) != std::string::npos)
         {
             token = forceCurve.substr(pos_start, pos_end - pos_start);
             pos_start = pos_end + 1;
-            res.push_back(stof(token));
+            res.push_back(std::stof(token));
         }
 
-        res.push_back(stof(forceCurve.substr(pos_start)));
+        res.push_back(std::stof(forceCurve.substr(pos_start)));
 
         forceCurves.push_back(res);
     }

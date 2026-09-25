@@ -5,8 +5,6 @@
 #include "../configuration.h"
 #include "./series.h"
 
-using std::size_t;
-
 class WeightedAverageSeries
 {
     Series weightSeries;
@@ -22,8 +20,8 @@ public:
     {
     }
 
-    [[nodiscard]] size_t size() const;
-    [[nodiscard]] size_t capacity() const;
+    [[nodiscard]] std::size_t size() const;
+    [[nodiscard]] std::size_t capacity() const;
     [[nodiscard]] Configurations::precision average() const;
 
     void push(Configurations::precision value, Configurations::precision weight);

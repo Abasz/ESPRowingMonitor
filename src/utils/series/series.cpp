@@ -1,14 +1,13 @@
 // IWYU pragma: no_include <format>
 #include <algorithm>
 #include <iterator>
+#include <ranges>
 
 #include "./series.h"
 
 #include "../configuration.h"
 
-using std::vector;
-
-const Configurations::precision &Series::operator[](size_t index) const
+const Configurations::precision &Series::operator[](std::size_t index) const
 {
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     return seriesArray[index];
@@ -24,12 +23,12 @@ Configurations::precision Series::back() const
     return seriesArray.back();
 }
 
-size_t Series::size() const
+std::size_t Series::size() const
 {
     return seriesArray.size();
 }
 
-size_t Series::capacity() const
+std::size_t Series::capacity() const
 {
     return seriesArray.capacity();
 }
@@ -53,8 +52,8 @@ Configurations::precision Series::median() const
 
     const auto seriesArraySize = seriesArray.size();
     const unsigned int mid = seriesArraySize / 2;
-    vector<Configurations::precision> sortedArray(seriesArray);
-    std::ranges::nth_element(begin(sortedArray), begin(sortedArray) + mid, end(sortedArray));
+    std::vector<Configurations::precision> sortedArray(seriesArray);
+    std::ranges::nth_element(sortedArray, std::ranges::next(std::begin(sortedArray), mid));
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto midValue = sortedArray[mid];
@@ -64,7 +63,7 @@ Configurations::precision Series::median() const
         return midValue;
     }
 
-    return (midValue + *std::ranges::max_element(begin(sortedArray), begin(sortedArray) + mid)) / 2;
+    return (midValue + std::ranges::max(sortedArray | std::views::take(mid))) / 2;
 }
 
 void Series::push(const Configurations::precision value)
@@ -73,7 +72,7 @@ void Series::push(const Configurations::precision value)
     {
         // The maximum of the array has been reached, we have to create room by removing the first value from the array
         seriesSum -= seriesArray.front();
-        seriesArray.erase(begin(seriesArray));
+        seriesArray.erase(std::begin(seriesArray));
     }
 
     // Do manual memory reallocation via reserve if size is not known for better memory management
@@ -93,7 +92,7 @@ void Series::push(const Configurations::precision value)
 
 void Series::reset()
 {
-    vector<Configurations::precision> clear;
+    std::vector<Configurations::precision> clear;
 
     clear.reserve(maxSeriesLength > 0 ? maxSeriesLength : std::min<unsigned int>(seriesArray.size(), maxAllocationCapacity));
     seriesArray.swap(clear);

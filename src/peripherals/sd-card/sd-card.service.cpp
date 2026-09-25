@@ -99,7 +99,7 @@ void SdCardService::saveDeltaTimeTask(void *parameters)
     vTaskDelete(nullptr);
 }
 
-void SdCardService::saveDeltaTime(const vector<unsigned long> &deltaTimes)
+void SdCardService::saveDeltaTime(const std::vector<unsigned long> &deltaTimes)
 {
     if (deltaTimes.empty() || !logFile)
     {

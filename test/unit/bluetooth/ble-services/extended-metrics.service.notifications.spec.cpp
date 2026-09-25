@@ -228,7 +228,7 @@ TEST_CASE("ExtendedMetricBleService broadcast", "[ble-service]")
             {
                 const auto expectedMTU = 512U;
 
-                for (size_t i = 0; expectedMTU - i > 23; ++i)
+                for (std::size_t i = 0; expectedMTU - i > 23; ++i)
                 {
                     const unsigned short expectedChunkSize = (expectedMTU - i - 3U - 2U) / sizeof(float);
                     const unsigned char expectedNumberOfNotifies = expectedBigHandleForces.size() / expectedChunkSize;
@@ -283,7 +283,7 @@ TEST_CASE("ExtendedMetricBleService broadcast", "[ble-service]")
             const auto expectedMTU = 100;
             std::vector<std::vector<std::byte>> results{};
 
-            const size_t expectedChunkSize = (expectedMTU - 3U - 2U) / sizeof(float);
+            const std::size_t expectedChunkSize = (expectedMTU - 3U - 2U) / sizeof(float);
             const unsigned char expectedNumberOfNotifies = expectedBigHandleForces.size() / expectedChunkSize + (expectedBigHandleForces.size() % expectedChunkSize == 0 ? 0 : 1);
 
             mockHandleForcesCharacteristic.ClearInvocationHistory();

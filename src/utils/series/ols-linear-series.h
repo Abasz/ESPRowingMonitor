@@ -32,7 +32,7 @@ public:
     [[nodiscard]] Configurations::precision slope() const;
     [[nodiscard]] Configurations::precision intercept() const;
     [[nodiscard]] Configurations::precision goodnessOfFit() const;
-    [[nodiscard]] size_t size() const;
+    [[nodiscard]] std::size_t size() const;
 
     void push(Configurations::precision pointX, Configurations::precision pointY);
     void reset();

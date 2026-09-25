@@ -3,12 +3,12 @@
 #include "../configuration.h"
 #include "./series.h"
 
-size_t WeightedAverageSeries::size() const
+std::size_t WeightedAverageSeries::size() const
 {
     return weightedSeries.size();
 }
 
-size_t WeightedAverageSeries::capacity() const
+std::size_t WeightedAverageSeries::capacity() const
 {
     return weightedSeries.capacity();
 }

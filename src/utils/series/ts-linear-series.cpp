@@ -8,8 +8,6 @@
 #include "../configuration.h"
 #include "./series.h"
 
-using std::vector;
-
 Configurations::precision TSLinearSeries::calculateSlope(const unsigned char pointOne, const unsigned char pointTwo) const
 {
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
@@ -88,7 +86,7 @@ Configurations::precision TSLinearSeries::median() const
         return 0.0;
     }
 
-    vector<Configurations::precision> flattened;
+    std::vector<Configurations::precision> flattened;
     if (maxSlopeSeriesLength > 0)
     {
         flattened.reserve(maxSlopeSeriesLength);
@@ -99,7 +97,7 @@ Configurations::precision TSLinearSeries::median() const
     const auto flattenedSize = flattened.size();
     const unsigned int mid = flattenedSize / 2;
 
-    std::ranges::nth_element(flattened, begin(flattened) + mid);
+    std::ranges::nth_element(flattened, std::ranges::next(std::begin(flattened), mid));
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto midValue = flattened[mid];
@@ -108,7 +106,7 @@ Configurations::precision TSLinearSeries::median() const
     {
         return midValue;
     }
-    return (midValue + *std::ranges::max_element(cbegin(flattened), cbegin(flattened) + mid)) / 2;
+    return (midValue + std::ranges::max(flattened | std::views::take(mid))) / 2;
 }
 
 void TSLinearSeries::push(const Configurations::precision pointX, const Configurations::precision pointY)
@@ -121,7 +119,7 @@ void TSLinearSeries::push(const Configurations::precision pointX, const Configur
     if (maxSeriesLength > 0 && slopes.size() >= maxSeriesLength)
     {
         // The maximum of the array has been reached, we have to create room in the 2D array by removing the first row from the table
-        slopes.erase(begin(slopes));
+        slopes.erase(std::begin(slopes));
     }
 
     // Invariant: the indices of the X and Y array now match up with the row numbers of the slopes array. So, the slope of (X[0],Y[0]) and (X[1],Y[1] will be stored in slopes[0][.].
@@ -156,14 +154,14 @@ void TSLinearSeries::reset()
     seriesX.reset();
     seriesY.reset();
 
-    vector<vector<Configurations::precision>> clear;
+    std::vector<std::vector<Configurations::precision>> clear;
     clear.reserve(maxSeriesLength > 0 ? maxSeriesLength : slopes.size());
     slopes.swap(clear);
 
     a = 0;
 }
 
-size_t TSLinearSeries::size() const
+std::size_t TSLinearSeries::size() const
 {
     return seriesY.size();
 }

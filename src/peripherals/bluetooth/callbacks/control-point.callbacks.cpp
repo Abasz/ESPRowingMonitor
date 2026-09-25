@@ -1,5 +1,6 @@
 #include <array>
 #include <cstring>
+#include <iterator>
 #include <ranges>
 #include <string>
 #include <utility>
@@ -18,15 +19,12 @@
 #include "../ble-services/settings.service.interface.h"
 #include "../ble.enums.h"
 
-using std::array;
-
 namespace
 {
-
     [[nodiscard]] auto makeResponse(
         const SettingsOpCodes opCode,
         const SettingsOpCodes echoedOpCode,
-        const ResponseOpCodes result) noexcept -> array<unsigned char, 3U>
+        const ResponseOpCodes result) noexcept -> std::array<unsigned char, 3U>
     {
         return {
             std::to_underlying(opCode),
@@ -34,7 +32,6 @@ namespace
             std::to_underlying(result),
         };
     }
-
 }
 
 ControlPointCallbacks::ControlPointCallbacks(ISettingsBleService &_settingsBleService, IEEPROMService &_eepromService) : settingsBleService(_settingsBleService), eepromService(_eepromService)
@@ -270,7 +267,7 @@ void ControlPointCallbacks::processBleServiceChange(const NimBLEAttValue &messag
 
     Log.infoln("New BLE Service: %s", flagString.c_str());
     eepromService.setBleServiceFlag(newServiceFlag);
-    array<unsigned char, 3U> temp = {
+    std::array<unsigned char, 3U> temp = {
         std::to_underlying(SettingsOpCodes::ResponseCode),
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
         message[0],

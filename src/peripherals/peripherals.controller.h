@@ -5,8 +5,6 @@
 #include "../utils/settings.model.h"
 #include "./peripherals.controller.interface.h"
 
-using std::vector;
-
 class IBluetoothController;
 class ISdCardService;
 class IEEPROMService;
@@ -26,7 +24,7 @@ class PeripheralsController final : public IPeripheralsController
 
     unsigned int lastConnectedDeviceCheckTime = 0;
 
-    vector<unsigned long> sdDeltaTimes;
+    std::vector<unsigned long> sdDeltaTimes;
 
     void updateLed(LedColor newLedColor);
 

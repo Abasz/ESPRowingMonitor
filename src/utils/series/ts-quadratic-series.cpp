@@ -8,8 +8,6 @@
 #include "./series.h"
 #include "./ts-linear-series.h"
 
-using std::vector;
-
 Configurations::precision TSQuadraticSeries::firstDerivativeAtPosition(const unsigned char position) const
 {
     const auto seriesXSize = seriesX.size();
@@ -38,7 +36,7 @@ void TSQuadraticSeries::push(const Configurations::precision pointX, const Confi
     if (maxSeriesLength > 0 && seriesX.size() >= maxSeriesLength)
     {
         // The maximum of the array has been reached, we have to create room in the 2D array by removing the first row from the A-table
-        seriesA.erase(begin(seriesA));
+        seriesA.erase(std::begin(seriesA));
     }
 
     seriesX.push(pointX);
@@ -126,7 +124,7 @@ Configurations::precision TSQuadraticSeries::calculateA(const unsigned char poin
 
 Configurations::precision TSQuadraticSeries::seriesAMedian() const
 {
-    vector<Configurations::precision> flattened;
+    std::vector<Configurations::precision> flattened;
     if (maxSeriesALength > 0)
     {
         flattened.reserve(maxSeriesALength);
@@ -137,7 +135,7 @@ Configurations::precision TSQuadraticSeries::seriesAMedian() const
     const auto flattenedSize = flattened.size();
     const unsigned int mid = flattenedSize / 2;
 
-    std::ranges::nth_element(flattened, begin(flattened) + mid);
+    std::ranges::nth_element(flattened, std::ranges::next(std::begin(flattened), mid));
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto midValue = flattened[mid];
@@ -147,7 +145,7 @@ Configurations::precision TSQuadraticSeries::seriesAMedian() const
         return midValue;
     }
 
-    return (midValue + *std::ranges::max_element(cbegin(flattened), cbegin(flattened) + mid)) / 2;
+    return (midValue + std::ranges::max(flattened | std::views::take(mid))) / 2;
 }
 
 // This function returns the R^2 as a goodness of fit indicator

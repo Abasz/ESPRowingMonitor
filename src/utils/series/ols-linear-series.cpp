@@ -83,7 +83,7 @@ Configurations::precision OLSLinearSeries::goodnessOfFit() const
     return 1 - (sse / sst);
 }
 
-size_t OLSLinearSeries::size() const
+std::size_t OLSLinearSeries::size() const
 {
     return seriesY.size();
 }

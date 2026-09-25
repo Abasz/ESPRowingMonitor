@@ -37,7 +37,8 @@ Configurations::precision CyclicErrorFilter::SlotErrorTracker::median() const
     std::array<Configurations::precision, bufferSize> sorted(buffer);
 
     const auto mid = count / 2;
-    std::ranges::nth_element(std::begin(sorted), std::ranges::next(std::begin(sorted), mid), std::ranges::next(std::cbegin(sorted), count));
+    const auto filled = sorted | std::views::take(count);
+    std::ranges::nth_element(filled, std::ranges::next(std::begin(filled), mid));
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto midValue = sorted[mid];
@@ -47,7 +48,7 @@ Configurations::precision CyclicErrorFilter::SlotErrorTracker::median() const
         return midValue;
     }
 
-    return (midValue + *std::ranges::max_element(std::cbegin(sorted), std::ranges::next(std::cbegin(sorted), mid))) / 2;
+    return (midValue + std::ranges::max(sorted | std::views::take(mid))) / 2;
 }
 
 Configurations::precision CyclicErrorFilter::SlotErrorTracker::meanSign() const
@@ -162,9 +163,9 @@ void CyclicErrorFilter::restart()
         return;
     }
 
-    vector<unsigned long> clearRelativePosition;
-    vector<Configurations::precision> clearAbsolutePosition;
-    vector<Configurations::precision> clearRawValue;
+    std::vector<unsigned long> clearRelativePosition;
+    std::vector<Configurations::precision> clearAbsolutePosition;
+    std::vector<Configurations::precision> clearRawValue;
 
     const auto optimalCapacity = std::min<unsigned int>(recordedRelativePosition.size(), maxAllocationCapacity);
 

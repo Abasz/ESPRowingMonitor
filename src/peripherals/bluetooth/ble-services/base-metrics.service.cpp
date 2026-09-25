@@ -16,8 +16,6 @@
 #include "../callbacks/control-point.callbacks.h"
 #include "../callbacks/subscription-manager.callbacks.h"
 
-using std::array;
-
 BaseMetricsBleService::BaseMetricsBleService(ISettingsBleService &_settingsBleService, IEEPROMService &_eepromService) : controlPointCallbacks(_settingsBleService, _eepromService)
 {
     broadcastTask = [](void *)
@@ -99,7 +97,7 @@ void BaseMetricsBleService::cscTask(void *parameters)
         const auto strokeTime = static_cast<unsigned short>(std::lroundl((params->data.strokeTime / secInMicroSec) * 1'024) % USHRT_MAX);
 
         const auto length = 11U;
-        array<unsigned char, length> temp = {
+        std::array<unsigned char, length> temp = {
             CSCSensorBleFlags::cscMeasurementFeaturesFlag,
 
             static_cast<unsigned char>(revCount),
@@ -134,7 +132,7 @@ void BaseMetricsBleService::pscTask(void *parameters)
         const auto avgStrokePower = static_cast<short>(std::lround(params->data.avgStrokePower));
 
         const auto length = 14U;
-        array<unsigned char, length> temp = {
+        std::array<unsigned char, length> temp = {
             static_cast<unsigned char>(PSCSensorBleFlags::pscMeasurementFeaturesFlag),
             static_cast<unsigned char>(PSCSensorBleFlags::pscMeasurementFeaturesFlag >> 8),
 
@@ -179,7 +177,7 @@ void BaseMetricsBleService::ftmsTask(void *parameters)
         const auto avgStrokePower = static_cast<short>(std::lround(params->data.avgStrokePower));
 
         const auto length = 14U;
-        array<unsigned char, length> temp = {
+        std::array<unsigned char, length> temp = {
             static_cast<unsigned char>(FTMSSensorBleFlags::ftmsMeasurementFeaturesFlag),
             static_cast<unsigned char>(FTMSSensorBleFlags::ftmsMeasurementFeaturesFlag >> 8),
 
@@ -261,7 +259,7 @@ NimBLEService *BaseMetricsBleService::setupFtmsServices(NimBLEServer *const serv
 
     statusCharacteristic = ftmsService->createCharacteristic(FTMSSensorBleFlags::ftmsStatusUuid, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
     statusCharacteristic->setValue(FTMSSensorBleFlags::ftmsStatusStopped);
-    const array<unsigned char, 8U> featuresValue = {
+    const std::array<unsigned char, 8U> featuresValue = {
         static_cast<unsigned char>(FTMSSensorBleFlags::ftmsFeaturesFlag),
         static_cast<unsigned char>(FTMSSensorBleFlags::ftmsFeaturesFlag >> 8U),
         static_cast<unsigned char>(FTMSSensorBleFlags::ftmsFeaturesFlag >> 16U),

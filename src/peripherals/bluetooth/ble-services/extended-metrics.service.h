@@ -9,8 +9,6 @@
 
 class NimBLECharacteristic;
 
-using std::vector;
-
 class ExtendedMetricBleService final : public IExtendedMetricBleService
 {
     struct ExtendedMetricsParams
@@ -33,7 +31,7 @@ class ExtendedMetricBleService final : public IExtendedMetricBleService
         SubscriptionManagerCallbacks callbacks;
 
         unsigned short chunkSize = (512U - 3 - 2) / sizeof(float);
-        vector<float> handleForces;
+        std::vector<float> handleForces;
 
         static void task(void *parameters);
 
@@ -43,7 +41,7 @@ class ExtendedMetricBleService final : public IExtendedMetricBleService
     {
         SubscriptionManagerCallbacks callbacks;
         NimBLECharacteristic *characteristic = nullptr;
-        vector<unsigned long> deltaTimes;
+        std::vector<unsigned long> deltaTimes;
 
         static void task(void *parameters);
 
@@ -52,9 +50,9 @@ class ExtendedMetricBleService final : public IExtendedMetricBleService
 public:
     NimBLEService *setup(NimBLEServer *server) override;
 
-    [[nodiscard]] const vector<unsigned char> &getHandleForcesClientIds() const override;
-    [[nodiscard]] const vector<unsigned char> &getDeltaTimesClientIds() const override;
-    [[nodiscard]] const vector<unsigned char> &getExtendedMetricsClientIds() const override;
+    [[nodiscard]] const std::vector<unsigned char> &getHandleForcesClientIds() const override;
+    [[nodiscard]] const std::vector<unsigned char> &getDeltaTimesClientIds() const override;
+    [[nodiscard]] const std::vector<unsigned char> &getExtendedMetricsClientIds() const override;
 
     [[nodiscard]] unsigned short calculateMtu(const std::vector<unsigned char> &clientIds) const override;
 

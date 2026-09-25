@@ -14,8 +14,6 @@
 #include "../utils/settings.model.h"
 #include "./stroke.model.h"
 
-using std::minmax;
-
 void FlywheelService::setup(const RowerProfile::MachineSettings machineSettings, const RowerProfile::SensorSignalSettings sensorSignalSettings)
 {
 #if ENABLE_RUNTIME_SETTINGS

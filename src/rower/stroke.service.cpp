@@ -307,11 +307,11 @@ void StrokeService::updateStrokeState(const RowingDataModels::FlywheelData data)
 
     if (angularVelocityMatrix.size() >= strokePhaseDetectionSettings.impulseDataArrayLength)
     {
-        angularVelocityMatrix.erase(begin(angularVelocityMatrix));
+        angularVelocityMatrix.erase(std::begin(angularVelocityMatrix));
     }
     if (angularAccelerationMatrix.size() >= strokePhaseDetectionSettings.impulseDataArrayLength)
     {
-        angularAccelerationMatrix.erase(begin(angularAccelerationMatrix));
+        angularAccelerationMatrix.erase(std::begin(angularAccelerationMatrix));
     }
 
     angularVelocityMatrix.emplace_back(strokePhaseDetectionSettings.impulseDataArrayLength, Configurations::defaultAllocationCapacity);

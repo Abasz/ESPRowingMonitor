@@ -5,8 +5,6 @@
 
 #include "../configuration.h"
 
-using std::size_t;
-
 class Series
 {
     unsigned char maxSeriesLength;
@@ -25,12 +23,12 @@ public:
         seriesArray.reserve(_maxSeriesLength > 0 ? _maxSeriesLength : initialCapacity);
     }
 
-    const Configurations::precision &operator[](size_t index) const;
+    const Configurations::precision &operator[](std::size_t index) const;
 
     [[nodiscard]] Configurations::precision front() const;
     [[nodiscard]] Configurations::precision back() const;
-    [[nodiscard]] size_t size() const;
-    [[nodiscard]] size_t capacity() const;
+    [[nodiscard]] std::size_t size() const;
+    [[nodiscard]] std::size_t capacity() const;
     [[nodiscard]] Configurations::precision average() const;
     [[nodiscard]] Configurations::precision median() const;
     [[nodiscard]] Configurations::precision sum() const;

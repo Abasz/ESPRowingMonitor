@@ -140,7 +140,7 @@ void printTimestamp(Print *const _logOutput)
 
     std::array<char, 20> timestamp{};
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    snprintf(timestamp.data(), timestamp.size(), "%02lu:%02lu:%02lu.%06lu ", hours, minutes, seconds, microSeconds);
+    std::snprintf(timestamp.data(), timestamp.size(), "%02lu:%02lu:%02lu.%06lu ", hours, minutes, seconds, microSeconds);
     _logOutput->print(timestamp.data());
 }
 
@@ -163,7 +163,7 @@ std::string generateSerial()
 
     // Most efficient way to format without memory size issue with <format> header
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    snprintf(serial.data(), addressStringSize + 1,
+    std::snprintf(serial.data(), addressStringSize + 1,
              "%02X%02X%02X",
              mac.at(3), mac.at(4), mac.at(5));
 

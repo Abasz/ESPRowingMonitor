@@ -454,7 +454,7 @@ void EEPROMService::initializeMachineSettings()
     inertiaFormatted.reserve(stringSize);
     // Workaround of ArduinoLog library float precision limitation and size issue with <format> header
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    snprintf(inertiaFormatted.data(), stringSize, "%.5f", flywheelInertia);
+    std::snprintf(inertiaFormatted.data(), stringSize, "%.5f", flywheelInertia);
 
     Log.verboseln("%s: %s", flywheelInertiaAddress, inertiaFormatted.c_str());
     Log.verboseln("%s: %F", concept2MagicNumberAddress, concept2MagicNumber);

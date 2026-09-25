@@ -10,8 +10,6 @@
 #include "./ols-linear-series.h"
 #include "./series.h"
 
-using std::vector;
-
 class CyclicErrorFilter
 {
     class SlotErrorTracker
@@ -48,13 +46,13 @@ class CyclicErrorFilter
     Configurations::precision regressionIntercept = 0;
     Configurations::precision goodnessOfFit = 0;
 
-    vector<ExponentialWeightedAverage> filterArray;
-    vector<Configurations::precision> filterConfig;
-    vector<SlotErrorTracker> slotErrorTrackers;
+    std::vector<ExponentialWeightedAverage> filterArray;
+    std::vector<Configurations::precision> filterConfig;
+    std::vector<SlotErrorTracker> slotErrorTrackers;
 
-    vector<unsigned long> recordedRelativePosition;
-    vector<Configurations::precision> recordedAbsolutePosition;
-    vector<Configurations::precision> recordedRawValue;
+    std::vector<unsigned long> recordedRelativePosition;
+    std::vector<Configurations::precision> recordedAbsolutePosition;
+    std::vector<Configurations::precision> recordedRawValue;
 
     Series raw;
     Series clean;

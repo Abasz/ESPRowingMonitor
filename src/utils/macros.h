@@ -16,8 +16,6 @@
 #endif
 #include "./enums.h"
 
-using std::string_view;
-
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 consteval std::string_view getCompileMonth()
 {
@@ -38,9 +36,9 @@ consteval std::string_view getCompileMonth()
 
 consteval std::array<char, 8> getCompileDate()
 {
-    constexpr auto day = string_view(__DATE__).substr(4, 2);
+    constexpr auto day = std::string_view(__DATE__).substr(4, 2);
     constexpr auto month = getCompileMonth();
-    constexpr auto year = string_view(__DATE__).substr(7, 4);
+    constexpr auto year = std::string_view(__DATE__).substr(7, 4);
 
     const char zeroChar = 48;
     const char spaceChar = 32;
