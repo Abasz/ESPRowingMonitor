@@ -5,7 +5,7 @@
 // NOLINTBEGIN(cppcoreguidelines-macro-usage,cppcoreguidelines-macro-to-enum)
 #define ENABLE_RUNTIME_SETTINGS true
 
-#define DEVICE_NAME OldDanube
+#define DEVICE_NAME OldDanubeKayak
 // clang-format off
 // NOLINTNEXTLINE(bugprone-macro-parentheses)
 #define MODEL_NUMBER 2026/6M
