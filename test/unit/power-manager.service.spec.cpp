@@ -137,5 +137,19 @@ TEST_CASE("PowerManagerService", "[utils]")
 
             REQUIRE(powerManager.measureBattery() == expectedBatteryLevel);
         }
+
+        SECTION("return the median of the measured battery levels")
+        {
+            const auto toMilliVolts = [](const double adcValue)
+            {
+                return static_cast<unsigned long>(std::lround((Configurations::batteryVoltageMin + adcValue / 100 * (Configurations::batteryVoltageMax - Configurations::batteryVoltageMin)) * 1000));
+            };
+
+            mockArduino.Reset();
+
+            When(Method(mockArduino, analogReadMilliVolts)).Return(toMilliVolts(10), toMilliVolts(30), toMilliVolts(50), toMilliVolts(70), toMilliVolts(90));
+
+            REQUIRE(powerManager.measureBattery() == 50);
+        }
     }
 }

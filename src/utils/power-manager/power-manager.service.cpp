@@ -88,17 +88,14 @@ unsigned char PowerManagerService::measureBattery() const
 {
     std::array<float, Configurations::batteryLevelArrayLength> batteryLevels{};
 
-    for (auto &batteryLevel : batteryLevels)
-    {
-        auto rawNewBatteryLevel = (static_cast<float>(analogReadMilliVolts(Configurations::batteryPinNumber)) / 1'000.0F - Configurations::batteryVoltageMin) / (Configurations::batteryVoltageMax - Configurations::batteryVoltageMin) * 100;
-
-        rawNewBatteryLevel = std::min(std::max(rawNewBatteryLevel, 0.0F), 100.0F);
-
-        batteryLevel = rawNewBatteryLevel;
-    }
+    std::ranges::generate(batteryLevels, []()
+                          {
+            auto rawNewBatteryLevel = (static_cast<float>(analogReadMilliVolts(Configurations::batteryPinNumber)) / 1'000.0F - Configurations::batteryVoltageMin) / (Configurations::batteryVoltageMax - Configurations::batteryVoltageMin) * 100;
+    
+            return std::clamp(rawNewBatteryLevel, 0.0F, 100.0F); });
 
     const unsigned char mid = Configurations::batteryLevelArrayLength / 2;
-    std::ranges::nth_element(std::begin(batteryLevels), std::ranges::next(std::begin(batteryLevels), mid + 1), std::cend(batteryLevels));
+    std::ranges::nth_element(batteryLevels, std::ranges::next(std::begin(batteryLevels), mid));
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto midValue = batteryLevels[mid];
@@ -108,7 +105,7 @@ unsigned char PowerManagerService::measureBattery() const
         return std::lround(midValue);
     }
 
-    return std::lround((midValue + *std::ranges::max_element(std::cbegin(batteryLevels), std::ranges::next(std::cbegin(batteryLevels), mid))) / 2);
+    return std::lround((midValue + std::ranges::max(batteryLevels | std::views::take(mid))) / 2);
 }
 
 unsigned char PowerManagerService::setupBatteryMeasurement() const
