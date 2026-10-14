@@ -10,12 +10,16 @@ void ConnectionManagerCallbacks::onConnect(NimBLEServer *pServer, NimBLEConnInfo
     connectionCount = pServer->getConnectedCount();
     Log.verboseln("Device connected, handle: %d, total connections: %d", connInfo.getConnHandle(), connectionCount);
 
-    if (connectionCount < Configurations::maxConnectionCount)
+    if (connectionCount >= Configurations::maxConnectionCount)
     {
-        auto *const advertising = NimBLEDevice::getAdvertising();
-
-        Log.verboseln("Advertising restarted (stoped)%T, (started)%T", advertising->stop(), advertising->start());
+        return;
     }
+
+    auto *const advertising = NimBLEDevice::getAdvertising();
+    const auto isStopped = advertising->stop();
+    const auto isStarted = advertising->start();
+
+    Log.verboseln("Advertising restarted (stopped)%T, (started)%T", isStopped, isStarted);
 }
 
 void ConnectionManagerCallbacks::onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, [[maybe_unused]] int reason)
