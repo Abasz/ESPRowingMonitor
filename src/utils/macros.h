@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <limits>
 #include <string_view>
 #include <utility>
 
@@ -259,6 +260,9 @@ static_assert(((sizeof(SERIAL_NUMBER) - 1 == 0 ? DEFAULT_SERIAL_LENGTH : sizeof(
 
 // Sanity checks and validations
 static_assert(SUPPORT_SD_CARD_LOGGING == false || (SUPPORT_SD_CARD_LOGGING == true && SD_CARD_CHIP_SELECT_PIN != GPIO_NUM_NC), "SD Card chip select pin is not provided. Please define 'SD_CARD_CHIP_SELECT_PIN' with the GPIO to which chip select is connected");
+
+static_assert(ROTATION_DEBOUNCE_TIME_MIN > 0, "ROTATION_DEBOUNCE_TIME_MIN should be at least 1 millisecond");
+static_assert(ROTATION_DEBOUNCE_TIME_MIN * 1'000ULL <= std::numeric_limits<unsigned short>::max(), "ROTATION_DEBOUNCE_TIME_MIN should not exceed 65 milliseconds, as it is stored in microseconds in an unsigned short");
 
 #if ROTATION_DEBOUNCE_TIME_MIN > 0
     #if (MAX_DRAG_FACTOR_RECOVERY_PERIOD) / (ROTATION_DEBOUNCE_TIME_MIN) > 1'250

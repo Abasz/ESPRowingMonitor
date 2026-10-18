@@ -118,7 +118,7 @@ Byte 6 (unsigned char) is the [Impulses per Revolution](./settings.md#impulses_p
 
 Bytes 7-8 (unsigned short) is the [Sprocket Radius](./settings.md#sprocket_radius) in centimeter with a resolution (scale) of 1,000 (i.e. value of 3,200 translates to 3.2)
 
-Byte 9 (unsigned char) is the [Sensor Debounce Time](./settings.md#rotation_debounce_time_min) in milliseconds.
+Byte 9 (unsigned char) is the [Sensor Debounce Time](./settings.md#rotation_debounce_time_min) in milliseconds (between 1 and 65 milliseconds, with the lower limit also depending on the [Max Drag Factor Recovery Period](./settings.md#max_drag_factor_recovery_period)).
 
 Byte 10 (unsigned char) is the [Rowing Stopped Threshold](./settings.md#rowing_stopped_threshold_period) in seconds (minimum value is 4 seconds).
 

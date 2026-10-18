@@ -297,6 +297,13 @@ bool EEPROMService::validateSensorSignalSettings(const RowerProfile::SensorSigna
         return false;
     }
 
+    if (!isInBounds(newSensorSignalSettings.rotationDebounceTimeMin, static_cast<unsigned short>(1U), std::numeric_limits<unsigned short>::max()))
+    {
+        Log.errorln("Invalid rotation debounce time, should be between 1us and %ums", std::numeric_limits<unsigned short>::max() / 1'000U);
+
+        return false;
+    }
+
     const unsigned int currentMaxDragFactorRecovery = preferences.getUInt(maxDragFactorRecoveryPeriodAddress, maxDragFactorRecoveryPeriod);
 
     const auto maxDragFactorRecoveryDatapointCount = 1'000U;

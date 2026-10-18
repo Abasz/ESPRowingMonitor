@@ -227,7 +227,7 @@ These settings refer to the noise reduction of the reed/hall sensor signal. Plea
 
 #### ROTATION_DEBOUNCE_TIME_MIN
 
-The minimum time that should elapse between two impulses to be considered as valid impulse in milliseconds.
+The minimum time that should elapse between two impulses to be considered as valid impulse in milliseconds. It should be between 1 and 65 milliseconds, as it is stored in microseconds in an unsigned short. The lower limit also depends on [MAX_DRAG_FACTOR_RECOVERY_PERIOD](#max_drag_factor_recovery_period): the recovery period divided by the debounce time should not exceed 1,000 data points (e.g. with a 6 second recovery period the debounce time should be at least 6 milliseconds).
 
 Generally for an air rower that produces 3 impulses per rotation, 7 should be fine, while for a Concept2, 5 is used.
 

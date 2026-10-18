@@ -4,6 +4,7 @@
 #include <cmath>
 #include <functional>
 #include <initializer_list>
+#include <limits>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -735,7 +736,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
 
             When(Method(mockControlPointCharacteristic, getValue)).Return({
                 std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
-                0,
+                1,
                 3,
             });
             When(Method(mockEEPROMService, validateSensorSignalSettings)).Return(false);
@@ -750,6 +751,70 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
 
             Verify(Method(mockEEPROMService, validateSensorSignalSettings)).Once();
             Verify(Method(mockEEPROMService, setSensorSignalSettings)).Never();
+        }
+
+        SECTION("and when rotation debounce is zero return InvalidParameter response")
+        {
+            std::array<unsigned char, 3U> invalidParameterResponse = {
+                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
+                std::to_underlying(ResponseOpCodes::InvalidParameter),
+            };
+
+            When(Method(mockControlPointCharacteristic, getValue)).Return({
+                std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
+                0,
+                4,
+            });
+
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+
+            Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
+                       .Using(Eq(invalidParameterResponse)))
+                .Once();
+            Verify(Method(mockEEPROMService, validateSensorSignalSettings)).Never();
+            Verify(Method(mockEEPROMService, setSensorSignalSettings)).Never();
+        }
+
+        SECTION("and when rotation debounce in microseconds exceeds unsigned short return InvalidParameter response")
+        {
+            std::array<unsigned char, 3U> invalidParameterResponse = {
+                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
+                std::to_underlying(ResponseOpCodes::InvalidParameter),
+            };
+            const auto tooLongRotationDebounce = static_cast<unsigned char>(std::numeric_limits<unsigned short>::max() / ISettingsBleService::debounceTimeScale + 1U);
+
+            When(Method(mockControlPointCharacteristic, getValue)).Return({
+                std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
+                tooLongRotationDebounce,
+                4,
+            });
+
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+
+            Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
+                       .Using(Eq(invalidParameterResponse)))
+                .Once();
+            Verify(Method(mockEEPROMService, validateSensorSignalSettings)).Never();
+            Verify(Method(mockEEPROMService, setSensorSignalSettings)).Never();
+        }
+
+        SECTION("and when rotation debounce is the longest that fits unsigned short accept it")
+        {
+            constexpr auto longestRotationDebounce = static_cast<unsigned char>(std::numeric_limits<unsigned short>::max() / ISettingsBleService::debounceTimeScale);
+
+            When(Method(mockControlPointCharacteristic, getValue)).Return({
+                std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
+                longestRotationDebounce,
+                4,
+            });
+
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+
+            Verify(Method(mockEEPROMService, setSensorSignalSettings).Matching([](const RowerProfile::SensorSignalSettings newSettings)
+                                                                               { return newSettings.rotationDebounceTimeMin == longestRotationDebounce * ISettingsBleService::debounceTimeScale; }))
+                .Once();
         }
 
         SECTION("and when SensorSignalSettings is valid")

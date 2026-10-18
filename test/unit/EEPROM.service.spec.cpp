@@ -482,6 +482,21 @@ TEST_CASE("EEPROMService", "[utils]")
             Verify(Method(mockPreferences, putUInt).Using(StrEq(rowingStoppedPeriodAddress), Any())).Never();
         }
 
+        SECTION("reject a zero rotation debounce time")
+        {
+            const auto zeroRotationDebounce = RowerProfile::SensorSignalSettings{
+                .rotationDebounceTimeMin = 0,
+                .rowingStoppedThresholdPeriod = 5'000'000,
+            };
+
+            REQUIRE_FALSE(eepromService.validateSensorSignalSettings(zeroRotationDebounce));
+
+            eepromService.setSensorSignalSettings(zeroRotationDebounce);
+
+            Verify(Method(mockPreferences, putUShort).Using(StrEq(rotationDebounceAddress), Any())).Never();
+            Verify(Method(mockPreferences, putUInt).Using(StrEq(rowingStoppedPeriodAddress), Any())).Never();
+        }
+
         SECTION("save new sensor signal settings without updating backing fields")
         {
             const auto newSensorSignalSettings = RowerProfile::SensorSignalSettings{

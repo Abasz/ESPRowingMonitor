@@ -1,6 +1,7 @@
 #include <array>
 #include <cstring>
 #include <iterator>
+#include <limits>
 #include <ranges>
 #include <string>
 #include <utility>
@@ -349,7 +350,14 @@ ResponseOpCodes ControlPointCallbacks::processSensorSignalSettingsChange(const N
     auto bytePosition = opCodePayloadSize;
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    const unsigned short rotationDebounce = message[bytePosition] * static_cast<unsigned short>(ISettingsBleService::debounceTimeScale);
+    const auto scaledRotationDebounce = static_cast<unsigned int>(message[bytePosition]) * ISettingsBleService::debounceTimeScale;
+    if (!isInBounds(scaledRotationDebounce, 1U, static_cast<unsigned int>(std::numeric_limits<unsigned short>::max())))
+    {
+        Log.infoln("Invalid rotation debounce time, should be between 1ms and %dms", std::numeric_limits<unsigned short>::max() / ISettingsBleService::debounceTimeScale);
+
+        return ResponseOpCodes::InvalidParameter;
+    }
+    const auto rotationDebounce = static_cast<unsigned short>(scaledRotationDebounce);
     bytePosition += ISettingsBleService::rotationDebouncePayloadSize;
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
