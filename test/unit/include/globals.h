@@ -26,6 +26,8 @@ void restartWithDelay(unsigned long millis = 0);
 
 std::string generateSerial();
 
+static constexpr unsigned char generatedSerialLength = 6U;
+
 consteval bool isOdd(unsigned long number)
 {
     return number % 2 != 0;

@@ -318,4 +318,26 @@ public:
     static constexpr unsigned short firmwareNumberSvcUuid = 0x2A26;
     static constexpr unsigned short hardwareRevisionSvcUuid = 0x2A27;
     static constexpr unsigned short manufacturerNameSvcUuid = 0x2A29;
+
+    static constexpr std::string_view serialSeparator = "-";
+    static constexpr std::string_view cpsNameSuffix = " (CPS)";
+    static constexpr std::string_view cscNameSuffix = " (CSC)";
+    static constexpr std::string_view ftmsNameSuffix = " (FTMS)";
+};
+
+class AdvertisementPayload
+{
+public:
+    AdvertisementPayload() = delete;
+
+    static constexpr unsigned char maxSize = 31U;
+    static constexpr unsigned char fieldHeaderSize = 2U;
+    static constexpr unsigned char flagsFieldSize = 3U;
+    static constexpr unsigned char appearanceFieldSize = 4U;
+    static constexpr unsigned char serviceUuidFieldSize = 4U;
+    static constexpr unsigned char ftmsServiceDataFieldSize = 7U;
+
+    static constexpr unsigned char maxNameSize = maxSize - fieldHeaderSize;
+    static constexpr unsigned char cyclingNameBudget = maxSize - flagsFieldSize - appearanceFieldSize - serviceUuidFieldSize - fieldHeaderSize;
+    static constexpr unsigned char ftmsNameBudget = maxSize - flagsFieldSize - serviceUuidFieldSize - ftmsServiceDataFieldSize - fieldHeaderSize;
 };

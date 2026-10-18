@@ -93,6 +93,7 @@ TEST_CASE("BluetoothController", "[peripheral]")
     Fake(Method(mockNimBLEAdvertising, addServiceUUID));
     Fake(Method(mockNimBLEAdvertising, setServiceData));
     Fake(Method(mockNimBLEAdvertising, setName));
+    Fake(Method(mockNimBLEAdvertising, enableScanResponse));
 
     When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn(serviceFlag);
 
@@ -427,6 +428,49 @@ TEST_CASE("BluetoothController", "[peripheral]")
                 Verify(Method(mockNimBLEAdvertising, addServiceUUID).Using(FTMSSensorBleFlags::ftmsSvcUuid)).Once();
                 Verify(Method(mockNimBLEAdvertising, setServiceData).Using(FTMSSensorBleFlags::ftmsSvcUuid, ftmsType)).Once();
             }
+        }
+
+        SECTION("derive the advertisement name budgets from the packet layout")
+        {
+            STATIC_REQUIRE(AdvertisementPayload::maxNameSize == 29U);
+            STATIC_REQUIRE(AdvertisementPayload::cyclingNameBudget == 18U);
+            STATIC_REQUIRE(AdvertisementPayload::ftmsNameBudget == 15U);
+        }
+
+        SECTION("keep the device name in the advertisement when it fits for")
+        {
+            SECTION("CpsService")
+            {
+                REQUIRE(cpsDeviceName.size() <= AdvertisementPayload::cyclingNameBudget);
+                When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn(BleServiceFlag::CpsService);
+
+                bluetoothController.setup();
+
+                Verify(Method(mockNimBLEAdvertising, enableScanResponse)).Never();
+                Verify(Method(mockNimBLEAdvertising, setName).Using(cpsDeviceName)).Once();
+            }
+
+            SECTION("CscService")
+            {
+                REQUIRE(cscDeviceName.size() <= AdvertisementPayload::cyclingNameBudget);
+                REQUIRE(cscDeviceName.size() > AdvertisementPayload::ftmsNameBudget);
+                When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn(BleServiceFlag::CscService);
+
+                bluetoothController.setup();
+
+                Verify(Method(mockNimBLEAdvertising, enableScanResponse)).Never();
+                Verify(Method(mockNimBLEAdvertising, setName).Using(cscDeviceName)).Once();
+            }
+        }
+
+        SECTION("send the device name in the scan response when it does not fit the advertisement")
+        {
+            REQUIRE(ftmsDeviceName.size() > AdvertisementPayload::ftmsNameBudget);
+            When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn(BleServiceFlag::FtmsService);
+
+            bluetoothController.setup();
+
+            Verify(Method(mockNimBLEAdvertising, enableScanResponse).Using(true) + Method(mockNimBLEAdvertising, setName).Using(ftmsDeviceName)).Once();
         }
     }
 

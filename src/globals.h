@@ -29,6 +29,7 @@ static constexpr unsigned long msecsPerSec = 1'000'000;
 static constexpr unsigned long secsPerMin = 60;
 static constexpr unsigned long secsPerHour = 3'600;
 static constexpr unsigned long secsPerDay = 86'400;
+static constexpr unsigned char generatedSerialLength = 6U;
 
 extern Preferences preferences;
 extern EEPROMService eepromService;

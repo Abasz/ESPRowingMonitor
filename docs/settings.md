@@ -167,7 +167,9 @@ These are the settings applicable to the rowing machine. It can be included in a
 
 #### DEVICE_NAME
 
-This is the device name that is set as BLE Device name. This should be without quotes and should not exceed 18 characters or if `ADD_BLE_SERVICE_TO_DEVICE_NAME` is true 11 characters.
+This is the device name that is set as BLE Device name. This should be without quotes and the full name (including the serial number and the BLE service flag if enabled) should not exceed 29 characters.
+
+The full name is sent in the BLE advertisement packet if it fits next to the other advertised data: up to 18 characters in CPS and CSC mode and up to 15 characters in FTMS mode. A longer name is sent in the scan response instead and the build shows a warning. Most clients (phones, Garmin watches, PCs) request the scan response and see the name as usual, but scanners that do not request it only see the name after connecting. To keep the name in the advertisement packet, shorten `DEVICE_NAME` or disable `ADD_SERIAL_TO_DEVICE_NAME` or `ADD_BLE_SERVICE_TO_DEVICE_NAME`.
 
 #### ADD_BLE_SERVICE_TO_DEVICE_NAME
 
@@ -185,9 +187,9 @@ Optional hardware revision string that will be exposed through the BLE Device In
 
 Serial number for the BLE device profile. This can be anything but should be within quotes. Default is the last 3 bytes of the MAC Address formatted to HEX without the 0x (i.e. 6 characters).
 
-#### ADD_SERIAL_IN_DEVICE_NAME
+#### ADD_SERIAL_TO_DEVICE_NAME
 
-Include the Serial Number in the BLE device name with an additional `-` separator from the device name. Please note that the total device name length cannot be longer than 18 characters. Default is false.
+Include the Serial Number in the BLE device name with an additional `-` separator from the device name. Please note that the total device name length cannot be longer than 29 characters (see [DEVICE_NAME](#device_name) for the advertisement limits). Default is false.
 
 #### MIN_BLE_UPDATE_INTERVAL
 

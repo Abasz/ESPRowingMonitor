@@ -157,13 +157,12 @@ std::string generateSerial()
         return "000000";
     }
 
-    const unsigned char addressStringSize = 6;
     std::string serial;
-    serial.resize(addressStringSize);
+    serial.resize(generatedSerialLength);
 
     // Most efficient way to format without memory size issue with <format> header
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    std::snprintf(serial.data(), addressStringSize + 1,
+    std::snprintf(serial.data(), generatedSerialLength + 1,
              "%02X%02X%02X",
              mac.at(3), mac.at(4), mac.at(5));
 

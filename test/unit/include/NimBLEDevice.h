@@ -259,6 +259,7 @@ public:
     virtual void addServiceUUID(unsigned short uuid) = 0;
     virtual void setServiceData(const unsigned short uuid, const std::string data) = 0;
     virtual void setName(const std::string deviceName) = 0;
+    virtual void enableScanResponse(bool enable) = 0;
 };
 extern fakeit::Mock<NimBLEAdvertising> mockNimBLEAdvertising;
 
