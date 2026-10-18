@@ -137,19 +137,19 @@ The GPIO Pin on which the battery level can be measured. If no battery pin is av
 
 #### VOLTAGE_DIVIDER_RATIO
 
-If the maximum battery voltage is higher than 3.3v (that is the maximum voltage for the pins on the ESP32) voltage divider is required to use the ADC. This sets the ratio of the voltage divider.
+If the maximum battery voltage is higher than 3.3v (that is the maximum voltage for the pins on the ESP32) voltage divider is required to use the ADC. This sets the ratio of the voltage divider. It should be at least 1 and can be fractional (e.g. 1.5 for a 100k/200k divider).
 
 #### BATTERY_VOLTAGE_MIN_and_BATTERY_VOLTAGE_MAX
 
-At what voltage should the battery be considered full or empty. For example 3.7v LIPO batteries are considered full at 4.2v and empty at 3.3v.
+At what voltage should the battery be considered full or empty. For example 3.7v LIPO batteries are considered full at 4.2v and empty at 3.3v. `BATTERY_VOLTAGE_MIN` should be lower than `BATTERY_VOLTAGE_MAX`.
 
 #### BATTERY_LEVEL_ARRAY_LENGTH
 
-Number of measurements to use for smoothing.
+Number of measurements to use for smoothing. It should be between 1 and 255.
 
 #### INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT
 
-How many measurements should be made at startup to have an accurate figure. The higher this value, the longer the startup takes.
+How many measurements should be made at startup to have an accurate figure. The higher this value, the longer the startup takes. It should be between 1 and 255.
 
 #### BATTERY_MEASUREMENT_FREQUENCY
 
@@ -205,7 +205,7 @@ Default: 4000 (4 seconds)
 
 #### IMPULSES_PER_REVOLUTION
 
-The number of impulses triggered by one full revolution of the flywheel. This is typically the number of magnets present on the flywheel. For guidance on how many magnets to use and placement considerations, see [FAQ Entry #7](./faq.md#7-how-many-magnets-should-i-use-and-where-should-they-be-placed).
+The number of impulses triggered by one full revolution of the flywheel. This is typically the number of magnets present on the flywheel. For guidance on how many magnets to use and placement considerations, see [FAQ Entry #7](./faq.md#7-how-many-magnets-should-i-use-and-where-should-they-be-placed). It should be between 1 and 12.
 
 #### FLYWHEEL_INERTIA
 
@@ -259,7 +259,7 @@ The maximum drag factor value that should be considered valid. Above this value 
 
 #### DRAG_COEFFICIENTS_ARRAY_LENGTH
 
-This is the length of the drag factor smoothing should it be required for consistent drag factor. Corresponds to ORM's `dragFactorSmoothing` setting.
+This is the length of the drag factor smoothing should it be required for consistent drag factor. Corresponds to ORM's `dragFactorSmoothing` setting. It should be between 1 and 255.
 
 ### Stroke phase detection filter settings
 

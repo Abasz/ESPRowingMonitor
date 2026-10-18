@@ -276,7 +276,7 @@ bool EEPROMService::validateMachineSettings(const RowerProfile::MachineSettings 
         return false;
     }
 
-    const unsigned char maxImpulsesPerRevolution = 12U;
+    constexpr unsigned char maxImpulsesPerRevolution = MAX_IMPULSES_PER_REVOLUTION;
     if (!isInBounds(newMachineSettings.impulsesPerRevolution, static_cast<unsigned char>(1U), maxImpulsesPerRevolution))
     {
         Log.errorln("Invalid impulses per revolution, should be between 1 and %d", maxImpulsesPerRevolution);

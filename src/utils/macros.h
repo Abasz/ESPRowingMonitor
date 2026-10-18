@@ -230,11 +230,25 @@ consteval std::string_view getHardwareRevision()
     #define CYCLIC_ERROR_AGGRESSIVENESS 1
 #endif
 
+// NOLINTBEGIN(cppcoreguidelines-macro-to-enum)
+#define MAX_IMPULSES_PER_REVOLUTION 12
+// NOLINTEND(cppcoreguidelines-macro-to-enum)
+
 // Sanity checks and validations
 static_assert(SUPPORT_SD_CARD_LOGGING == false || (SUPPORT_SD_CARD_LOGGING == true && SD_CARD_CHIP_SELECT_PIN != GPIO_NUM_NC), "SD Card chip select pin is not provided. Please define 'SD_CARD_CHIP_SELECT_PIN' with the GPIO to which chip select is connected");
 
 static_assert(ROTATION_DEBOUNCE_TIME_MIN > 0, "ROTATION_DEBOUNCE_TIME_MIN should be at least 1 millisecond");
 static_assert(ROTATION_DEBOUNCE_TIME_MIN * 1'000ULL <= std::numeric_limits<unsigned short>::max(), "ROTATION_DEBOUNCE_TIME_MIN should not exceed 65 milliseconds, as it is stored in microseconds in an unsigned short");
+
+static_assert(IMPULSES_PER_REVOLUTION > 0, "IMPULSES_PER_REVOLUTION should be at least 1");
+static_assert(IMPULSES_PER_REVOLUTION <= MAX_IMPULSES_PER_REVOLUTION, "IMPULSES_PER_REVOLUTION should not exceed " TOSTRING(MAX_IMPULSES_PER_REVOLUTION));
+static_assert(DRAG_COEFFICIENTS_ARRAY_LENGTH > 0, "DRAG_COEFFICIENTS_ARRAY_LENGTH should be at least 1");
+static_assert(DRAG_COEFFICIENTS_ARRAY_LENGTH <= std::numeric_limits<unsigned char>::max(), "DRAG_COEFFICIENTS_ARRAY_LENGTH should not exceed 255, as it is stored in an unsigned char");
+static_assert(VOLTAGE_DIVIDER_RATIO >= 1, "VOLTAGE_DIVIDER_RATIO should be at least 1");
+static_assert(BATTERY_LEVEL_ARRAY_LENGTH > 0, "BATTERY_LEVEL_ARRAY_LENGTH should be at least 1");
+static_assert(BATTERY_LEVEL_ARRAY_LENGTH <= std::numeric_limits<unsigned char>::max(), "BATTERY_LEVEL_ARRAY_LENGTH should not exceed 255, as it is stored in an unsigned char");
+static_assert(INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT > 0, "INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT should be at least 1");
+static_assert(INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT <= std::numeric_limits<unsigned char>::max(), "INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT should not exceed 255, as it is stored in an unsigned char");
 
 #if ROTATION_DEBOUNCE_TIME_MIN > 0
     #if (MAX_DRAG_FACTOR_RECOVERY_PERIOD) / (ROTATION_DEBOUNCE_TIME_MIN) > 1'250

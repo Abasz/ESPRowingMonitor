@@ -64,9 +64,10 @@ public:
 
     // Device power management settings
     static constexpr gpio_num_t batteryPinNumber = BATTERY_PIN_NUMBER;
-    static constexpr unsigned char voltageDividerRatio = VOLTAGE_DIVIDER_RATIO;
+    static constexpr float voltageDividerRatio = VOLTAGE_DIVIDER_RATIO;
     static constexpr float batteryVoltageMin = BATTERY_VOLTAGE_MIN / voltageDividerRatio;
     static constexpr float batteryVoltageMax = BATTERY_VOLTAGE_MAX / voltageDividerRatio;
+    static_assert(batteryVoltageMin < batteryVoltageMax, "BATTERY_VOLTAGE_MIN should be lower than BATTERY_VOLTAGE_MAX");
     static constexpr unsigned char batteryLevelArrayLength = BATTERY_LEVEL_ARRAY_LENGTH;
     static constexpr unsigned char initialBatteryLevelMeasurementCount = INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT;
     static constexpr unsigned int batteryMeasurementFrequency = BATTERY_MEASUREMENT_FREQUENCY * 60 * 1'000;
