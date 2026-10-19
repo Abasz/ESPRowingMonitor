@@ -187,7 +187,7 @@ Uses Indicate and allow Write to change the settings. The structure corresponds 
 
 The response to the Write is sent via Indicate and the structure follows the BLE Control Point standard (i.e. starts with the ResponseCode - 32 -, followed by the request OpCode, than the ResponseOpCode - e.g. 1 for success or 2 for an unsupported request OpCode).
 
-Also a Notify is sent by the Settings characteristic including the new settings.
+Also a Notify is sent by the Settings characteristic (or by the Stroke Detection Settings characteristic for `SetStrokeDetectionSettings`) including the active settings. Log level and logging changes apply immediately, so the Notify includes the new values. New runtime settings are only saved, so the Notify keeps reporting the values in use until the device restarts. A BLE service change is saved and the device restarts to apply it.
 
 Please note that the new BLE service structure is currently experimental and the API may be subject to change in the future.
 

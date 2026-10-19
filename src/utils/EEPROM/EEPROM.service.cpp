@@ -101,7 +101,6 @@ void EEPROMService::setBleServiceFlag(const BleServiceFlag newServiceFlag)
         return;
     }
 
-    bleServiceFlag = newServiceFlag;
     preferences.putUChar(bleServiceFlagAddress, intBleServiceFlag);
 }
 

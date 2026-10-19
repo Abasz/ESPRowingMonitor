@@ -62,7 +62,7 @@ This settings enables logging deltaTime values to a connected SD Card.
 
 #### ENABLE_RUNTIME_SETTINGS
 
-Enables changing supported settings at runtime without recompilation via the BLE Settings Service. The updated values are persisted in flash and currently cover machine settings, sensor signal settings, drag factor settings, and stroke phase detection settings. These values are loaded on startup, so a device restart is required before the new settings take full effect. Allowing runtime settings has a small performance cost because the compiler can no longer treat these values as compile-time constants. Please see [Limitations](./limitation.md#runtime-settings).
+Enables changing supported settings at runtime without recompilation via the BLE Settings Service. The updated values are persisted in flash and currently cover machine settings, sensor signal settings, drag factor settings, and stroke phase detection settings. These values are loaded on startup, so a device restart is required before the new settings take effect, and until then the Settings characteristic keeps reporting the values in use. Allowing runtime settings has a small performance cost because the compiler can no longer treat these values as compile-time constants. Please see [Limitations](./limitation.md#runtime-settings).
 
 Default: false
 

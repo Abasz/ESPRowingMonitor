@@ -344,12 +344,21 @@ TEST_CASE("EEPROMService", "[utils]")
 
         EEPROMService eepromService(mockPreferences.get());
 
-        SECTION("should set and save new log level")
+        SECTION("should save new flag")
         {
             eepromService.setBleServiceFlag(bleService);
 
-            REQUIRE(eepromService.getBleServiceFlag() == bleService);
             Verify(Method(mockPreferences, putUChar).Using(StrEq(bleServiceAddress), std::to_underlying(bleService))).Once();
+        }
+
+        SECTION("should keep the active flag until restart")
+        {
+            const auto activeFlag = eepromService.getBleServiceFlag();
+            REQUIRE(activeFlag != bleService);
+
+            eepromService.setBleServiceFlag(bleService);
+
+            REQUIRE(eepromService.getBleServiceFlag() == activeFlag);
         }
 
         SECTION("should ignore invalid flag")
@@ -416,7 +425,7 @@ TEST_CASE("EEPROMService", "[utils]")
             Verify(Method(mockPreferences, putFloat).Using(StrEq(flywheelInertiaAddress), Any())).Never();
             Verify(Method(mockPreferences, putFloat).Using(StrEq(concept2MagicNumberAddress), Any())).Never();
             Verify(Method(mockPreferences, putFloat).Using(StrEq(sprocketRadiusAddress), Any())).Never();
-            Verify(Method(mockPreferences, putFloat).Using(StrEq(impulsesPerRevolutionAddress), Any())).Never();
+            Verify(Method(mockPreferences, putUChar).Using(StrEq(impulsesPerRevolutionAddress), Any())).Never();
         }
 
         SECTION("save new machine settings without updating backing fields")
@@ -437,7 +446,7 @@ TEST_CASE("EEPROMService", "[utils]")
             Verify(Method(mockPreferences, putUChar).Using(StrEq(impulsesPerRevolutionAddress), newMachineSettings.impulsesPerRevolution)).Once();
             Verify(Method(mockPreferences, putFloat).Using(StrEq(sprocketRadiusAddress), newMachineSettings.sprocketRadius)).Once();
             REQUIRE(machineSettings.flywheelInertia != newMachineSettings.flywheelInertia);
-            REQUIRE(machineSettings.concept2MagicNumber != newMachineSettings.flywheelInertia);
+            REQUIRE(machineSettings.concept2MagicNumber != newMachineSettings.concept2MagicNumber);
             REQUIRE(machineSettings.impulsesPerRevolution != newMachineSettings.impulsesPerRevolution);
             REQUIRE(machineSettings.sprocketRadius != newMachineSettings.sprocketRadius);
         }
@@ -449,7 +458,7 @@ TEST_CASE("EEPROMService", "[utils]")
             Verify(Method(mockPreferences, putFloat).Using(StrEq(flywheelInertiaAddress), Any())).Never();
             Verify(Method(mockPreferences, putFloat).Using(StrEq(concept2MagicNumberAddress), Any())).Never();
             Verify(Method(mockPreferences, putFloat).Using(StrEq(sprocketRadiusAddress), Any())).Never();
-            Verify(Method(mockPreferences, putFloat).Using(StrEq(impulsesPerRevolutionAddress), Any())).Never();
+            Verify(Method(mockPreferences, putUChar).Using(StrEq(impulsesPerRevolutionAddress), Any())).Never();
         }
 #endif
     }
