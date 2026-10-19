@@ -50,11 +50,11 @@ class ExtendedMetricBleService final : public IExtendedMetricBleService
 public:
     NimBLEService *setup(NimBLEServer *server) override;
 
-    [[nodiscard]] const std::vector<unsigned char> &getHandleForcesClientIds() const override;
-    [[nodiscard]] const std::vector<unsigned char> &getDeltaTimesClientIds() const override;
-    [[nodiscard]] const std::vector<unsigned char> &getExtendedMetricsClientIds() const override;
+    [[nodiscard]] const std::vector<unsigned short> &getHandleForcesClientIds() const override;
+    [[nodiscard]] const std::vector<unsigned short> &getDeltaTimesClientIds() const override;
+    [[nodiscard]] const std::vector<unsigned short> &getExtendedMetricsClientIds() const override;
 
-    [[nodiscard]] unsigned short calculateMtu(const std::vector<unsigned char> &clientIds) const override;
+    [[nodiscard]] unsigned short calculateMtu(const std::vector<unsigned short> &clientIds) const override;
 
     void broadcastHandleForces(const std::vector<float> &handleForces) override;
     void broadcastDeltaTimes(const std::vector<unsigned long> &deltaTimes) override;

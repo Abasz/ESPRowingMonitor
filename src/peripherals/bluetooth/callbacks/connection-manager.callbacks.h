@@ -1,10 +1,12 @@
 #pragma once
 
+#include <atomic>
+
 #include "./connection-manager.callbacks.interface.h"
 
 class ConnectionManagerCallbacks final : public IConnectionManagerCallbacks
 {
-    unsigned char connectionCount = 0;
+    std::atomic<unsigned char> connectionCount = 0;
 
 public:
     void onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo) override;

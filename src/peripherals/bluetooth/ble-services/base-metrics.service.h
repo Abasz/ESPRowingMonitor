@@ -42,5 +42,5 @@ public:
 
     void broadcastBaseMetrics(const BleMetricsModel::BleMetricsData &data) override;
 
-    [[nodiscard]] const std::vector<unsigned char> &getClientIds() const override;
+    [[nodiscard]] const std::vector<unsigned short> &getClientIds() const override;
 };

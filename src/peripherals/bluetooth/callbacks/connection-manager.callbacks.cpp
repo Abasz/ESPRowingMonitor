@@ -1,3 +1,5 @@
+#include <atomic>
+
 #include "ArduinoLog.h"
 #include "NimBLEDevice.h"
 
@@ -7,10 +9,11 @@
 
 void ConnectionManagerCallbacks::onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo)
 {
-    connectionCount = pServer->getConnectedCount();
-    Log.verboseln("Device connected, handle: %d, total connections: %d", connInfo.getConnHandle(), connectionCount);
+    const auto currentConnectionCount = pServer->getConnectedCount();
+    connectionCount.store(currentConnectionCount, std::memory_order_relaxed);
+    Log.verboseln("Device connected, handle: %d, total connections: %d", connInfo.getConnHandle(), currentConnectionCount);
 
-    if (connectionCount >= Configurations::maxConnectionCount)
+    if (currentConnectionCount >= Configurations::maxConnectionCount)
     {
         return;
     }
@@ -24,12 +27,13 @@ void ConnectionManagerCallbacks::onConnect(NimBLEServer *pServer, NimBLEConnInfo
 
 void ConnectionManagerCallbacks::onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, [[maybe_unused]] int reason)
 {
-    connectionCount = pServer->getConnectedCount();
+    const auto currentConnectionCount = pServer->getConnectedCount();
+    connectionCount.store(currentConnectionCount, std::memory_order_relaxed);
 
-    Log.verboseln("Device disconnected, handle: %d, remaining connections: %d", connInfo.getConnHandle(), connectionCount);
+    Log.verboseln("Device disconnected, handle: %d, remaining connections: %d", connInfo.getConnHandle(), currentConnectionCount);
 }
 
 unsigned char ConnectionManagerCallbacks::getConnectionCount() const
 {
-    return connectionCount;
+    return connectionCount.load(std::memory_order_relaxed);
 }

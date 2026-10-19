@@ -222,7 +222,7 @@ public:
     virtual std::size_t getSubscribedCount() = 0;
     virtual NimBLEService *getService() = 0;
     virtual NimBLEUUID getUUID() = 0;
-    void subscribe(unsigned char clientId, unsigned short subValue)
+    void subscribe(const unsigned short clientId, const unsigned short subValue)
     {
         fakeit::Mock<NimBLEConnInfo> mockConnInfo;
         fakeit::When(Method(mockConnInfo, getConnHandle)).Return(clientId);

@@ -62,7 +62,7 @@ TEST_CASE("BluetoothController", "[peripheral]")
         .dragCoefficient = 0.00001,
         .driveHandleForces = {1.1, 2.2, 100.1},
     };
-    const std::vector<unsigned char> emptyClientIds{};
+    const std::vector<unsigned short> emptyClientIds{};
 
     Fake(Method(mockNimBLEServer, createServer));
     Fake(Method(mockNimBLEServer, advertiseOnDisconnect));

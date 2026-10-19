@@ -3,7 +3,6 @@
 #include <climits>
 #include <cmath>
 #include <functional>
-#include <iterator>
 #include <string>
 #include <utility>
 #include <vector>
@@ -410,8 +409,8 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
         BaseMetricsBleService baseMetricsBleService(mockMockSettingsBleService.get(), mockEEPROMService.get());
         baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::CscService);
 
-        const std::vector<unsigned char> expectedClientIds{0, 1};
-        std::ranges::for_each(std::cbegin(expectedClientIds), std::cend(expectedClientIds), [&mockBaseMetricsCharacteristic](unsigned char clientId)
+        const std::vector<unsigned short> expectedClientIds{0, 1};
+        std::ranges::for_each(expectedClientIds, [&mockBaseMetricsCharacteristic](const unsigned short clientId)
                               { mockBaseMetricsCharacteristic.get().subscribe(clientId, 1); });
 
         const auto clientIds = baseMetricsBleService.getClientIds();

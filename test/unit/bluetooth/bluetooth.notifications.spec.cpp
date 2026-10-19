@@ -56,7 +56,7 @@ TEST_CASE("BluetoothController", "[callbacks]")
         .driveHandleForces = {1.1, 2.2, 100.1},
     };
     const unsigned int bleUpdateInterval = 1'000 + 1;
-    const std::vector<unsigned char> emptyClientIds{};
+    const std::vector<unsigned short> emptyClientIds{};
 
     When(Method(mockArduino, millis)).AlwaysReturn(0);
 
@@ -239,7 +239,7 @@ TEST_CASE("BluetoothController", "[callbacks]")
         std::vector<unsigned long> expectedDeltaTimes{10'000, 11'000, 12'000, 11'000};
         const auto expectedDeltaTime = 10'000UL;
         const auto minimumDeltaTimeMtu = 100;
-        const std::vector<unsigned char> clientIds{0};
+        const std::vector<unsigned short> clientIds{0};
 
         Fake(Method(mockExtendedMetricsBleService, broadcastDeltaTimes));
 

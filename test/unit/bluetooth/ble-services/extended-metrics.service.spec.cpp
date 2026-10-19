@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <functional>
-#include <iterator>
 #include <string>
 #include <vector>
 
@@ -110,8 +109,8 @@ TEST_CASE("ExtendedMetricBleService", "[ble-service]")
         ExtendedMetricBleService extendedMetricBleService;
         extendedMetricBleService.setup(&mockNimBLEServer.get());
 
-        const std::vector<unsigned char> expectedClientIds{0, 1};
-        std::ranges::for_each(std::cbegin(expectedClientIds), std::cend(expectedClientIds), [&mockCharacteristic](unsigned char clientId)
+        const std::vector<unsigned short> expectedClientIds{0, 1};
+        std::ranges::for_each(expectedClientIds, [&mockCharacteristic](const unsigned short clientId)
                               { mockCharacteristic.get().subscribe(clientId, 1); });
 
         const auto clientIds = extendedMetricBleService.getExtendedMetricsClientIds();
@@ -130,8 +129,8 @@ TEST_CASE("ExtendedMetricBleService", "[ble-service]")
         ExtendedMetricBleService extendedMetricBleService;
         extendedMetricBleService.setup(&mockNimBLEServer.get());
 
-        const std::vector<unsigned char> expectedClientIds{0, 1};
-        std::ranges::for_each(std::cbegin(expectedClientIds), std::cend(expectedClientIds), [&mockCharacteristic](unsigned char clientId)
+        const std::vector<unsigned short> expectedClientIds{0, 1};
+        std::ranges::for_each(expectedClientIds, [&mockCharacteristic](const unsigned short clientId)
                               { mockCharacteristic.get().subscribe(clientId, 1); });
 
         const auto clientIds = extendedMetricBleService.getHandleForcesClientIds();
@@ -150,8 +149,8 @@ TEST_CASE("ExtendedMetricBleService", "[ble-service]")
         ExtendedMetricBleService extendedMetricBleService;
         extendedMetricBleService.setup(&mockNimBLEServer.get());
 
-        const std::vector<unsigned char> expectedClientIds{0, 1};
-        std::ranges::for_each(std::cbegin(expectedClientIds), std::cend(expectedClientIds), [&mockCharacteristic](unsigned char clientId)
+        const std::vector<unsigned short> expectedClientIds{0, 1};
+        std::ranges::for_each(expectedClientIds, [&mockCharacteristic](const unsigned short clientId)
                               { mockCharacteristic.get().subscribe(clientId, 1); });
 
         const auto clientIds = extendedMetricBleService.getDeltaTimesClientIds();
@@ -163,7 +162,7 @@ TEST_CASE("ExtendedMetricBleService", "[ble-service]")
     {
         ExtendedMetricBleService extendedMetricBleService;
 
-        const std::vector<unsigned char> clientIds{0, 1};
+        const std::vector<unsigned short> clientIds{0, 1};
 
         SECTION("return the mtu for the given client ID list")
         {

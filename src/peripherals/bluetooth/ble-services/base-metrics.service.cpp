@@ -78,7 +78,7 @@ void BaseMetricsBleService::broadcastBaseMetrics(const BleMetricsModel::BleMetri
     }
 }
 
-const std::vector<unsigned char> &BaseMetricsBleService::getClientIds() const
+const std::vector<unsigned short> &BaseMetricsBleService::getClientIds() const
 {
     return connectionManager.getClientIds();
 }

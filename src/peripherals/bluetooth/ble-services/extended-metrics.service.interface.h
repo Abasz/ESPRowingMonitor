@@ -14,11 +14,11 @@ protected:
 public:
     virtual NimBLEService *setup(NimBLEServer *server) = 0;
 
-    [[nodiscard]] virtual const std::vector<unsigned char> &getHandleForcesClientIds() const = 0;
-    [[nodiscard]] virtual const std::vector<unsigned char> &getDeltaTimesClientIds() const = 0;
-    [[nodiscard]] virtual const std::vector<unsigned char> &getExtendedMetricsClientIds() const = 0;
+    [[nodiscard]] virtual const std::vector<unsigned short> &getHandleForcesClientIds() const = 0;
+    [[nodiscard]] virtual const std::vector<unsigned short> &getDeltaTimesClientIds() const = 0;
+    [[nodiscard]] virtual const std::vector<unsigned short> &getExtendedMetricsClientIds() const = 0;
 
-    [[nodiscard]] virtual unsigned short calculateMtu(const std::vector<unsigned char> &clientIds) const = 0;
+    [[nodiscard]] virtual unsigned short calculateMtu(const std::vector<unsigned short> &clientIds) const = 0;
 
     virtual void broadcastHandleForces(const std::vector<float> &handleForces) = 0;
     virtual void broadcastDeltaTimes(const std::vector<unsigned long> &deltaTimes) = 0;

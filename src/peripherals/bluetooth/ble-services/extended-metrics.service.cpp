@@ -26,22 +26,22 @@ NimBLEService *ExtendedMetricBleService::setup(NimBLEServer *const server)
     return extendedMetricsService;
 }
 
-const std::vector<unsigned char> &ExtendedMetricBleService::getHandleForcesClientIds() const
+const std::vector<unsigned short> &ExtendedMetricBleService::getHandleForcesClientIds() const
 {
     return handleForcesParams.callbacks.getClientIds();
 }
 
-const std::vector<unsigned char> &ExtendedMetricBleService::getDeltaTimesClientIds() const
+const std::vector<unsigned short> &ExtendedMetricBleService::getDeltaTimesClientIds() const
 {
     return deltaTimesParams.callbacks.getClientIds();
 }
 
-const std::vector<unsigned char> &ExtendedMetricBleService::getExtendedMetricsClientIds() const
+const std::vector<unsigned short> &ExtendedMetricBleService::getExtendedMetricsClientIds() const
 {
     return extendedMetricsParams.callbacks.getClientIds();
 }
 
-unsigned short ExtendedMetricBleService::calculateMtu(const std::vector<unsigned char> &clientIds) const
+unsigned short ExtendedMetricBleService::calculateMtu(const std::vector<unsigned short> &clientIds) const
 {
     auto *const server = NimBLEDevice::getServer();
 
