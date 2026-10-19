@@ -1,27 +1,26 @@
-// NOLINTBEGIN
 #pragma once
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <cstddef>
 
-#include "fakeit.hpp"
+#include "fakeit.hpp" // IWYU pragma: keep
 
-#define UPDATE_ERROR_OK (0)
-#define UPDATE_ERROR_WRITE (1)
-#define UPDATE_ERROR_ERASE (2)
-#define UPDATE_ERROR_READ (3)
-#define UPDATE_ERROR_SPACE (4)
-#define UPDATE_ERROR_SIZE (5)
-#define UPDATE_ERROR_STREAM (6)
-#define UPDATE_ERROR_MD5 (7)
-#define UPDATE_ERROR_MAGIC_BYTE (8)
-#define UPDATE_ERROR_ACTIVATE (9)
-#define UPDATE_ERROR_NO_PARTITION (10)
-#define UPDATE_ERROR_BAD_ARGUMENT (11)
-#define UPDATE_ERROR_ABORT (12)
+inline constexpr int UPDATE_ERROR_OK = 0;
+inline constexpr int UPDATE_ERROR_WRITE = 1;
+inline constexpr int UPDATE_ERROR_ERASE = 2;
+inline constexpr int UPDATE_ERROR_READ = 3;
+inline constexpr int UPDATE_ERROR_SPACE = 4;
+inline constexpr int UPDATE_ERROR_SIZE = 5;
+inline constexpr int UPDATE_ERROR_STREAM = 6;
+inline constexpr int UPDATE_ERROR_MD5 = 7;
+inline constexpr int UPDATE_ERROR_MAGIC_BYTE = 8;
+inline constexpr int UPDATE_ERROR_ACTIVATE = 9;
+inline constexpr int UPDATE_ERROR_NO_PARTITION = 10;
+inline constexpr int UPDATE_ERROR_BAD_ARGUMENT = 11;
+inline constexpr int UPDATE_ERROR_ABORT = 12;
 
-#define ESP_ROM_MD5_DIGEST_LEN 16
+inline constexpr int ESP_ROM_MD5_DIGEST_LEN = 16;
 
 class UpdateClass
 {
@@ -35,13 +34,13 @@ public:
       Call this to check the space needed for the update
       Will return false if there is not enough space
     */
-    virtual bool begin(size_t size) { return true; };
+    virtual bool begin(std::size_t size) { return true; };
 
     /*
       Writes a buffer to the flash and increments the address
       Returns the amount written
     */
-    virtual size_t write(unsigned char *data, size_t len) { return 0; };
+    virtual std::size_t write(unsigned char *data, std::size_t len) { return 0; };
 
     /*
       If all bytes are written
@@ -60,7 +59,7 @@ public:
     */
     virtual void abort() {};
 
-    virtual const char *errorString() { return 0; };
+    virtual const char *errorString() { return nullptr; };
 
     /*
       sets the expected MD5 for the firmware (hexString)
@@ -71,13 +70,12 @@ public:
     virtual bool hasError() { return false; };
     virtual unsigned char getError() { return 0; };
     virtual bool isRunning() { return true; };
-    virtual size_t progress() { return 0; };
-    virtual size_t remaining() { return 0; };
-    virtual size_t size() { return 0; };
+    virtual std::size_t progress() { return 0; };
+    virtual std::size_t remaining() { return 0; };
+    virtual std::size_t size() { return 0; };
 };
 
 extern fakeit::Mock<UpdateClass> mockUpdate;
 extern UpdateClass &Update;
 
 #pragma GCC diagnostic pop
-// NOLINTEND

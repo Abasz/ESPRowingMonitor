@@ -196,7 +196,7 @@ void OtaUpdaterService::handleEnd(const std::span<const unsigned char> payload)
     const std::string hexChars = "0123456789abcdef";
 
     std::string md5Hex;
-    md5Hex.reserve(ESP_ROM_MD5_DIGEST_LEN * 2);
+    md5Hex.reserve(ESP_ROM_MD5_DIGEST_LEN * 2UL);
 
     for (unsigned char byte : payload)
     {

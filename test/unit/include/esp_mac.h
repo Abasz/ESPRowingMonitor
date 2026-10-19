@@ -1,4 +1,3 @@
-// NOLINTBEGIN
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 #pragma once
@@ -9,6 +8,7 @@
 #include "Arduino.h"
 #include "esp_err.h"
 
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
 enum esp_mac_type_t : unsigned char
 {
     ESP_MAC_WIFI_STA,      /**< MAC for WiFi Station (6 bytes) */
@@ -54,4 +54,3 @@ inline const char *esp_err_to_name(esp_err_t code)
     }
 }
 #pragma GCC diagnostic pop
-// NOLINTEND

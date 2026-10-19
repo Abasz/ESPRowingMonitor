@@ -1,4 +1,3 @@
-// NOLINTBEGIN
 #pragma once
 
 #include <cstddef>
@@ -12,13 +11,14 @@ using led_strip_handle_t = struct led_strip_t *;
 struct led_strip_rmt_config_t
 {
     int clk_src;
-    size_t mem_block_symbols;
+    std::size_t mem_block_symbols;
     struct
     {
         bool with_dma : 1;
     } flags;
 };
 
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,performance-enum-size)
 enum led_model_t
 {
     LED_MODEL_WS2812,
@@ -43,6 +43,7 @@ union led_color_component_format_t
     unsigned int format_id;
 };
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-union-access)
 struct led_strip_config_t
 {
     int strip_gpio_num;
@@ -55,7 +56,7 @@ struct led_strip_config_t
     } flags;
 };
 
-#define RMT_CLK_SRC_DEFAULT 0
+inline constexpr int RMT_CLK_SRC_DEFAULT = 0;
 
 class MockLedStrip
 {
@@ -109,5 +110,3 @@ inline esp_err_t led_strip_clear(led_strip_handle_t strip)
 {
     return mockLedStrip.get().led_strip_clear(strip);
 }
-
-// NOLINTEND

@@ -1,4 +1,3 @@
-// NOLINTBEGIN
 #pragma once
 
 #include "Arduino.h"
@@ -19,4 +18,3 @@ inline void ESP_ERROR_CHECK(const esp_err_t errorCode)
     mockArduino.get().abort(errorCode);
     throw false;
 }
-// NOLINTEND

@@ -1,4 +1,3 @@
-// NOLINTBEGIN
 // IWYU pragma: no_include <format>
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
@@ -8,8 +7,10 @@
 #include <cstddef>
 #include <initializer_list>
 #include <iterator>
+#include <memory>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "fakeit.hpp"
@@ -17,6 +18,7 @@
 /**
  * @brief Bluetooth TX power level(index), it's just a index corresponding to power(dbm).
  */
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
 enum esp_power_level_t : unsigned char
 {
     ESP_PWR_LVL_N12 = 0,               /*!< Corresponding to -12dbm */
@@ -37,6 +39,7 @@ enum esp_power_level_t : unsigned char
     ESP_PWR_LVL_P7 = ESP_PWR_LVL_P9,   /*!< Backward compatibility! Setting to  +7dbm will actually result to  +9dbm */
 };
 
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
 enum esp_ble_power_type_t : unsigned char
 {
     ESP_BLE_PWR_TYPE_CONN_HDL0 = 0, /*!< For connection handle 0 */
@@ -59,6 +62,7 @@ struct ble_gap_conn_desc
     unsigned short conn_handle;
 };
 
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,performance-enum-size)
 enum NIMBLE_PROPERTY : unsigned short
 {
     READ = 0x0002,
@@ -76,27 +80,27 @@ private:
 public:
     NimBLEAttValue(std::initializer_list<unsigned char> initList)
     {
-        _data.assign(cbegin(initList), cend(initList));
+        _data.assign(std::cbegin(initList), std::cend(initList));
     }
 
-    size_t size() const
+    [[nodiscard]] std::size_t size() const
     {
         return _data.size();
     }
 
-    const unsigned char *data() const
+    [[nodiscard]] const unsigned char *data() const
     {
         return _data.data();
     }
 
-    const unsigned char *end() const
+    [[nodiscard]] const unsigned char *end() const
     {
-        return &_data.back() + 1;
+        return std::to_address(std::cend(_data));
     }
 
-    unsigned char operator[](size_t index) const
+    unsigned char operator[](std::size_t index) const
     {
-        return _data[index];
+        return _data.at(index);
     }
 
     void push_back(unsigned char newElement)
@@ -106,7 +110,7 @@ public:
 
     void insert(std::vector<unsigned char> &newRange)
     {
-        _data.insert(std::cend(_data), cbegin(newRange), cend(newRange));
+        _data.insert(std::cend(_data), std::cbegin(newRange), std::cend(newRange));
     }
 };
 
@@ -115,20 +119,11 @@ class NimBLEUUID
 public:
     std::string uuid;
 
-    NimBLEUUID(const std::string &_uuid)
-    {
-        uuid = _uuid;
-    };
-    NimBLEUUID(unsigned short _uuid)
-    {
-        uuid = std::to_string(_uuid);
-    };
-    NimBLEUUID(unsigned int _uuid)
-    {
-        uuid = std::to_string(_uuid);
-    };
+    explicit NimBLEUUID(std::string _uuid) : uuid(std::move(_uuid)) {}
+    explicit NimBLEUUID(const unsigned short _uuid) : uuid(std::to_string(_uuid)) {}
+    explicit NimBLEUUID(const unsigned int _uuid) : uuid(std::to_string(_uuid)) {}
 
-    std::string toString() const
+    [[nodiscard]] std::string toString() const
     {
         return uuid;
     };
@@ -173,15 +168,15 @@ protected:
     ~NimBLEServer() = default;
 
 public:
-    NimBLEServerCallbacks *callbacks;
+    NimBLEServerCallbacks *callbacks = nullptr;
 
     virtual void createServer() = 0;
 
     virtual void start() = 0;
-    virtual NimBLEService *createService(const std::string uuid) = 0;
-    virtual NimBLEService *createService(const unsigned short uuid) = 0;
+    virtual NimBLEService *createService(std::string uuid) = 0;
+    virtual NimBLEService *createService(unsigned short uuid) = 0;
     virtual unsigned char getConnectedCount() = 0;
-    virtual void init(const std::string deviceName) = 0;
+    virtual void init(std::string deviceName) = 0;
     virtual void setPower(int powerLevel) = 0;
     virtual void setSecurityAuth(bool bonding, bool middleProtection, bool secureConnection) = 0;
     virtual void advertiseOnDisconnect(bool restart) = 0;
@@ -199,22 +194,24 @@ protected:
     ~NimBLECharacteristic() = default;
 
 public:
-    NimBLECharacteristicCallbacks *callbacks;
+    NimBLECharacteristicCallbacks *callbacks = nullptr;
 
     virtual NimBLEAttValue getValue() = 0;
 
-    virtual void setValue(const unsigned int s) = 0;
-    virtual void setValue(const unsigned short s) = 0;
-    virtual void setValue(const unsigned char s) = 0;
-    virtual void setValue(const unsigned char *data, size_t length) = 0;
-    virtual void setValue(const std::string s) = 0;
-    virtual void setValue(const std::span<const std::byte> s) = 0;
-    virtual void setValue(const std::array<unsigned char, 1U> s) = 0;
-    virtual void setValue(const std::array<unsigned char, 3U> s) = 0;
-    virtual void setValue(const std::array<unsigned char, 8U> s) = 0;
-    virtual void setValue(const std::array<unsigned char, 11U> s) = 0;
-    virtual void setValue(const std::array<unsigned char, 14U> s) = 0;
-    virtual void setValue(const std::array<unsigned char, 18U> s) = 0;
+    virtual void setValue(unsigned int value) = 0;
+    virtual void setValue(unsigned short value) = 0;
+    virtual void setValue(unsigned char value) = 0;
+    virtual void setValue(const unsigned char *data, std::size_t length) = 0;
+    virtual void setValue(std::string value) = 0;
+    virtual void setValue(std::span<const std::byte> value) = 0;
+    // NOLINTBEGIN(readability-magic-numbers)
+    virtual void setValue(std::array<unsigned char, 1U> value) = 0;
+    virtual void setValue(std::array<unsigned char, 3U> value) = 0;
+    virtual void setValue(std::array<unsigned char, 8U> value) = 0;
+    virtual void setValue(std::array<unsigned char, 11U> value) = 0;
+    virtual void setValue(std::array<unsigned char, 14U> value) = 0;
+    virtual void setValue(std::array<unsigned char, 18U> value) = 0;
+    // NOLINTEND(readability-magic-numbers)
     virtual void setCallbacks(NimBLECharacteristicCallbacks *pCallbacks)
     {
         callbacks = pCallbacks;
@@ -222,7 +219,7 @@ public:
     virtual void notify() = 0;
     virtual void indicate() = 0;
 
-    virtual size_t getSubscribedCount() = 0;
+    virtual std::size_t getSubscribedCount() = 0;
     virtual NimBLEService *getService() = 0;
     virtual NimBLEUUID getUUID() = 0;
     void subscribe(unsigned char clientId, unsigned short subValue)
@@ -240,8 +237,8 @@ protected:
     ~NimBLEService() = default;
 
 public:
-    virtual NimBLECharacteristic *createCharacteristic(const unsigned short uuid, unsigned int properties) = 0;
-    virtual NimBLECharacteristic *createCharacteristic(const std::string uuid, unsigned int properties) = 0;
+    virtual NimBLECharacteristic *createCharacteristic(unsigned short uuid, unsigned int properties) = 0;
+    virtual NimBLECharacteristic *createCharacteristic(std::string uuid, unsigned int properties) = 0;
     virtual NimBLEServer *getServer() = 0;
 };
 extern fakeit::Mock<NimBLEService> mockNimBLEService;
@@ -256,8 +253,8 @@ public:
     virtual bool stop() = 0;
     virtual void setAppearance(unsigned short appearance) = 0;
     virtual void addServiceUUID(unsigned short uuid) = 0;
-    virtual void setServiceData(const unsigned short uuid, const std::string data) = 0;
-    virtual void setName(const std::string deviceName) = 0;
+    virtual void setServiceData(unsigned short uuid, std::string data) = 0;
+    virtual void setName(std::string deviceName) = 0;
     virtual void enableScanResponse(bool enable) = 0;
 };
 extern fakeit::Mock<NimBLEAdvertising> mockNimBLEAdvertising;
@@ -281,7 +278,7 @@ public:
         return &mockNimBLEAdvertising.get();
     }
 
-    static void init(const std::string deviceName)
+    static void init(const std::string &deviceName)
     {
         mockNimBLEServer.get().init(deviceName);
     }
@@ -297,4 +294,3 @@ public:
     };
 };
 #pragma GCC diagnostic pop
-// NOLINTEND

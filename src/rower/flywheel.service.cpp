@@ -14,7 +14,7 @@
 #include "../utils/settings.model.h"
 #include "./stroke.model.h"
 
-void FlywheelService::setup(const RowerProfile::MachineSettings machineSettings, const RowerProfile::SensorSignalSettings sensorSignalSettings)
+void FlywheelService::setup([[maybe_unused]] const RowerProfile::MachineSettings machineSettings, [[maybe_unused]] const RowerProfile::SensorSignalSettings sensorSignalSettings)
 {
 #if ENABLE_RUNTIME_SETTINGS
     angularDisplacementPerImpulse = (2 * PI) / machineSettings.impulsesPerRevolution;

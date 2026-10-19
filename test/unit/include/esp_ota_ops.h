@@ -1,4 +1,3 @@
-// NOLINTBEGIN
 #pragma once
 
 #include <array>
@@ -38,4 +37,3 @@ inline esp_partition_t *esp_ota_get_running_partition()
 {
     return mockOtaOps.get().esp_ota_get_running_partition();
 };
-// NOLINTEND

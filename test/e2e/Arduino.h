@@ -1,23 +1,6 @@
-// NOLINTBEGIN
 #pragma once
-#include <climits>
 
 #include "./soc/gpio_num.h"
 
-#define INPUT 0x01
-#define OUTPUT 0x03
-#define INPUT_PULLUP 0x05
-#define LOW 0x00
-#define HIGH 0x01
 #define PI 3.1415926535897932384626433832795
 #define LED_BUILTIN GPIO_NUM_2
-
-inline unsigned long analogReadMilliVolts(unsigned char pin) { return 0; };
-inline void pinMode(unsigned char pin, unsigned char mode) {}
-inline void digitalWrite(unsigned char pin, unsigned char val) {}
-inline unsigned long micros() { return 0; }
-inline int digitalRead(unsigned char pin) { return 0; }
-inline void gpio_hold_en(gpio_num_t gpio_num) {}
-inline unsigned short analogRead(unsigned char pin) { return 0; }
-inline void delay(unsigned int) {}
-// NOLINTEND

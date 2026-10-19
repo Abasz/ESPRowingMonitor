@@ -1,4 +1,3 @@
-// NOLINTBEGIN
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 #pragma GCC diagnostic ignored "-Wformat-security"
@@ -25,6 +24,7 @@ enum class ArduinoLogLevel : unsigned char
     LogLevelVerbose = 6
 };
 
+// NOLINTBEGIN(cppcoreguidelines-pro-type-vararg)
 class Logging
 {
 public:
@@ -33,59 +33,59 @@ public:
     template <class T, typename... Args>
     void infoln(T msg, Args... args)
     {
-        if (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelInfo)
+        if constexpr (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelInfo)
         {
-            printf(msg, args...);
-            printf("\n");
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void verboseln(T msg, Args... args)
     {
-        if (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelVerbose)
+        if constexpr (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelVerbose)
         {
-            printf(msg, args...);
-            printf("\n");
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void traceln(T msg, Args... args)
     {
-        if (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelTrace)
+        if constexpr (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelTrace)
         {
-            printf(msg, args...);
-            printf("\n");
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void warningln(T msg, Args... args)
     {
-        if (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelWarning)
+        if constexpr (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelWarning)
         {
-            printf(msg, args...);
-            printf("\n");
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void errorln(T msg, Args... args)
     {
-        if (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelError)
+        if constexpr (DEFAULT_CPS_LOGGING_LEVEL >= ArduinoLogLevel::LogLevelError)
         {
-            printf(msg, args...);
-            printf("\n");
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
-    virtual inline void setLevel(ArduinoLogLevel level) {}
-    inline void begin(ArduinoLogLevel level, Print *logOutput, bool showLevel = true) {}
-    inline void setPrefix(printfunction f) {}
+    virtual void setLevel(ArduinoLogLevel level) {}
+    void begin(ArduinoLogLevel level, Print *logOutput, bool showLevel = true) {}
+    void setPrefix(printfunction prefixFunction) {}
 };
+// NOLINTEND(cppcoreguidelines-pro-type-vararg)
 
 extern Logging Log;
 
 #pragma GCC diagnostic pop
-// NOLINTEND

@@ -1,4 +1,6 @@
-// NOLINTBEGIN
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-security"
+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
 #pragma once
 
 #include <cstdio>
@@ -15,76 +17,64 @@ enum class ArduinoLogLevel : unsigned char
     LogLevelVerbose = 6
 };
 
+// NOLINTBEGIN(cppcoreguidelines-pro-type-vararg)
 class Logging
 {
+    static constexpr ArduinoLogLevel level = ArduinoLogLevel::LogLevelTrace;
+
 public:
     template <class T, typename... Args>
     void infoln(T msg, Args... args)
     {
-        if (ArduinoLogLevel::LogLevelTrace >= ArduinoLogLevel::LogLevelInfo)
+        if constexpr (level >= ArduinoLogLevel::LogLevelInfo)
         {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-security"
-            printf(msg, args...);
-            printf("\n");
-#pragma GCC diagnostic pop
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void verboseln(T msg, Args... args)
     {
-        if (ArduinoLogLevel::LogLevelTrace >= ArduinoLogLevel::LogLevelVerbose)
+        if constexpr (level >= ArduinoLogLevel::LogLevelVerbose)
         {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-security"
-            printf(msg, args...);
-            printf("\n");
-#pragma GCC diagnostic pop
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void traceln(T msg, Args... args)
     {
-        if (ArduinoLogLevel::LogLevelTrace >= ArduinoLogLevel::LogLevelTrace)
+        if constexpr (level >= ArduinoLogLevel::LogLevelTrace)
         {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-security"
-            printf(msg, args...);
-            printf("\n");
-#pragma GCC diagnostic pop
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void warningln(T msg, Args... args)
     {
-        if (ArduinoLogLevel::LogLevelTrace >= ArduinoLogLevel::LogLevelWarning)
+        if constexpr (level >= ArduinoLogLevel::LogLevelWarning)
         {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-security"
-            printf(msg, args...);
-            printf("\n");
-#pragma GCC diagnostic pop
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
 
     template <class T, typename... Args>
     void errorln(T msg, Args... args)
     {
-        if (ArduinoLogLevel::LogLevelTrace >= ArduinoLogLevel::LogLevelError)
+        if constexpr (level >= ArduinoLogLevel::LogLevelError)
         {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-security"
-            printf(msg, args...);
-            printf("\n");
-#pragma GCC diagnostic pop
+            std::printf(msg, args...);
+            std::printf("\n");
         }
     }
-
-    inline void setLevel(int level) {}
 };
+// NOLINTEND(cppcoreguidelines-pro-type-vararg)
 
 extern Logging Log;
-// NOLINTEND
+
+#pragma GCC diagnostic pop

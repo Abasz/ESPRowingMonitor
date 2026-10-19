@@ -1,4 +1,3 @@
-// NOLINTBEGIN
 #pragma once
 
 #include <cstddef>
@@ -9,23 +8,28 @@
 using SdCsPin_t = unsigned char;
 using oflag_t = int;
 
-#define O_RDONLY 0 /* +1 == FREAD */
-#define O_WRONLY 1 /* +1 == FWRITE */
-#define O_RDWR 2   /* +1 == FREAD|FWRITE */
+inline constexpr oflag_t O_RDONLY = 0;
+inline constexpr oflag_t O_WRONLY = 1;
+inline constexpr oflag_t O_RDWR = 2;
 
-#define O_READ O_RDONLY
-#define O_WRITE O_WRONLY
-#define O_AT_END 0x4000
-#define O_CREAT 0x0200
+inline constexpr oflag_t O_READ = O_RDONLY;
+inline constexpr oflag_t O_WRITE = O_WRONLY;
+inline constexpr oflag_t O_AT_END = 0x4000;
+inline constexpr oflag_t O_CREAT = 0x0200;
 
-#define SD_SCK_MHZ(maxMhz) (1000000UL * (maxMhz))
+constexpr unsigned long SD_SCK_MHZ(const unsigned long maxMhz)
+{
+    constexpr unsigned long hzPerMhz = 1'000'000UL;
 
-const unsigned char SHARED_SPI = 0;
+    return hzPerMhz * maxMhz;
+}
+
+inline constexpr unsigned char SHARED_SPI = 0;
 
 class SdSpiConfig
 {
 public:
-    SdSpiConfig(SdCsPin_t cs, unsigned char opt, unsigned int maxSpeed) : csPin(cs), options(opt), maxSck(maxSpeed) {}
+    SdSpiConfig(SdCsPin_t chipSelectPin, unsigned char opt, unsigned int maxSpeed) : csPin(chipSelectPin), options(opt), maxSck(maxSpeed) {}
 
     SdCsPin_t csPin;
     unsigned char options;
@@ -40,24 +44,26 @@ protected:
     ~MockFile32() = default;
 
 public:
-    virtual bool isOpen() const = 0;
-    virtual bool openNext(File32 dirFile, oflag_t oflag) const = 0;
-    virtual bool open(const std::string path, oflag_t oflag) = 0;
+    [[nodiscard]] virtual bool isOpen() const = 0;
+    [[nodiscard]] virtual bool openNext(File32 dirFile, oflag_t oflag) const = 0;
+    virtual bool open(std::string path, oflag_t oflag) = 0;
     virtual bool close() = 0;
-    virtual size_t write(const void *buf, size_t nbyte) = 0;
+    virtual std::size_t write(const void *buf, std::size_t nbyte) = 0;
     virtual void println(unsigned long n) = 0;
     virtual void flush() = 0;
 };
 extern fakeit::Mock<MockFile32> mockFile32;
 
+// NOLINTBEGIN(readability-convert-member-functions-to-static)
 class File32
 {
 public:
-    operator bool() const
+    explicit operator bool() const
     {
         return isOpen();
     }
-    bool isOpen() const
+    bool operator==(const File32 &) const = default;
+    [[nodiscard]] bool isOpen() const
     {
         return mockFile32.get().isOpen();
     };
@@ -74,7 +80,7 @@ public:
     {
         return mockFile32.get().close();
     };
-    size_t write(const void *buf, size_t nbyte)
+    std::size_t write(const void *buf, std::size_t nbyte)
     {
         return mockFile32.get().write(buf, nbyte);
     };
@@ -116,4 +122,4 @@ public:
         mockSdFat32.get().end();
     };
 };
-// NOLINTEND
+// NOLINTEND(readability-convert-member-functions-to-static)

@@ -8,6 +8,11 @@
 
 #include "../../utils/configuration.h"
 
+namespace
+{
+    constexpr unsigned long sdCardSpiClockMhz = 26UL;
+}
+
 SdCardService::SdCardService() : sdCardTaskParameters{
                                      .logFile = logFile,
                                      .deltaTimes = {},
@@ -31,7 +36,7 @@ void SdCardService::setup()
 
 void SdCardService::initSdCard()
 {
-    if (!sd.begin(SdSpiConfig(Configurations::sdCardChipSelectPin, SHARED_SPI, SD_SCK_MHZ(26))))
+    if (!sd.begin(SdSpiConfig(Configurations::sdCardChipSelectPin, SHARED_SPI, SD_SCK_MHZ(sdCardSpiClockMhz))))
     {
         Log.errorln("Error while initializing SD Card. May be its not mounted?");
 

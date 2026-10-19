@@ -3,7 +3,7 @@
 #include <concepts>
 #include <string>
 
-#include "fakeit.hpp"
+#include "fakeit.hpp" // IWYU pragma: keep
 
 class Globals
 {

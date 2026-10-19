@@ -4,6 +4,8 @@
 #include "../enums.h"
 #include "../settings.model.h"
 
+enum class ArduinoLogLevel : unsigned char;
+
 class IEEPROMService
 {
 protected:
