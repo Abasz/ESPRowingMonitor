@@ -2,7 +2,6 @@
 #pragma once
 
 #include <array>
-#include <cstdint>
 
 #include "fakeit.hpp"
 
@@ -12,8 +11,8 @@ struct esp_partition_t
     unsigned char flash_chip;            /*!< SPI flash chip on which the partition resides */
     unsigned char type;                  /*!< partition type (app/data) */
     unsigned char subtype;               /*!< partition subtype */
-    uint32_t address;                    /*!< starting address of the partition in flash */
-    uint32_t size;                       /*!< size of the partition, in bytes */
+    unsigned int address;                /*!< starting address of the partition in flash */
+    unsigned int size;                   /*!< size of the partition, in bytes */
     std::array<char, labelLength> label; /*!< partition label, zero-terminated ASCII string */
     bool encrypted;                      /*!< flag is set to true if partition is encrypted */
 };

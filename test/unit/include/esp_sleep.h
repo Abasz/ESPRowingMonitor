@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-
 #include "./Arduino.h"
 #include "./soc/gpio_num.h"
 

@@ -6,7 +6,6 @@
 
 #include <array>
 #include <cstddef>
-#include <cstdint>
 #include <initializer_list>
 #include <iterator>
 #include <span>
@@ -141,7 +140,7 @@ protected:
     ~NimBLEConnInfo() = default;
 
 public:
-    virtual uint16_t getConnHandle() = 0;
+    virtual unsigned short getConnHandle() = 0;
 };
 
 class NimBLEService;
@@ -181,7 +180,7 @@ public:
     virtual void start() = 0;
     virtual NimBLEService *createService(const std::string uuid) = 0;
     virtual NimBLEService *createService(const unsigned short uuid) = 0;
-    virtual size_t getConnectedCount() = 0;
+    virtual unsigned char getConnectedCount() = 0;
     virtual void init(const std::string deviceName) = 0;
     virtual void setPower(int powerLevel) = 0;
     virtual void setSecurityAuth(bool bonding, bool middleProtection, bool secureConnection) = 0;

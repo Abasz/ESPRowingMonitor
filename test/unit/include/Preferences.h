@@ -31,8 +31,8 @@ public:
     virtual inline unsigned char putUInt(const char *key, unsigned int value) { return 1; }
     virtual inline unsigned char putLong(const char *key, long value) { return 1; }
     virtual inline unsigned char putULong(const char *key, unsigned int value) { return 1; }
-    virtual inline unsigned char putLong64(const char *key, long value) { return 1; }
-    virtual inline unsigned char putULong64(const char *key, unsigned long value) { return 1; }
+    virtual inline unsigned char putLong64(const char *key, long long value) { return 1; }
+    virtual inline unsigned char putULong64(const char *key, unsigned long long value) { return 1; }
     virtual inline unsigned char putFloat(const char *key, float value) { return 1; }
     virtual inline unsigned char putDouble(const char *key, double value) { return 1; }
     virtual inline unsigned char putBool(const char *key, bool value) { return 1; }
@@ -50,8 +50,8 @@ public:
     virtual inline unsigned int getUInt(const char *key, unsigned int defaultValue = 0) { return 1; }
     virtual inline int getLong(const char *key, int defaultValue = 0) { return 1; }
     virtual inline unsigned int getULong(const char *key, unsigned int defaultValue = 0) { return 1; }
-    virtual inline long getLong64(const char *key, long defaultValue = 0) { return 1; }
-    virtual inline unsigned long getULong64(const char *key, unsigned long defaultValue = 0) { return 1; }
+    virtual inline long long getLong64(const char *key, long long defaultValue = 0) { return 1; }
+    virtual inline unsigned long long getULong64(const char *key, unsigned long long defaultValue = 0) { return 1; }
     virtual inline float getFloat(const char *key, float defaultValue = NAN) { return 1; }
     virtual inline double getDouble(const char *key, double defaultValue = NAN) { return 1; }
     virtual inline bool getBool(const char *key, bool defaultValue = false) { return 1; }

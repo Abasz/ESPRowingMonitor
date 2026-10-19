@@ -4,7 +4,6 @@
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
 #include <functional>
 #include <string>
 
@@ -133,7 +132,7 @@ inline void vTaskDelete(TaskHandle_t xTaskToDelete)
 
 inline BaseType_t xTaskCreatePinnedToCore(TaskFunction_t pvTaskCode,
                                           const char *const pcName,
-                                          const uint32_t usStackDepth,
+                                          const unsigned int usStackDepth,
                                           void *const pvParameters,
                                           UBaseType_t uxPriority,
                                           TaskHandle_t *const pvCreatedTask,
@@ -152,7 +151,7 @@ inline BaseType_t xTaskCreatePinnedToCore(TaskFunction_t pvTaskCode,
 
 inline void timerAttachInterrupt(hw_timer_t *timer, voidFuncPtr userFunc) {}
 inline void timerAlarm(hw_timer_t *timer, unsigned long long alarm_value, bool autoreload, unsigned long long reload_count) {}
-inline hw_timer_t *timerBegin(uint32_t frequency)
+inline hw_timer_t *timerBegin(unsigned int frequency)
 {
     return nullptr;
 }
