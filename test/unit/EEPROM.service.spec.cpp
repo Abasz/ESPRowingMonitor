@@ -723,7 +723,7 @@ TEST_CASE("EEPROMService", "[utils]")
                 .minimumRecoverySlope = 1.0F,
                 .minimumRecoveryTime = 1000,
                 .minimumDriveTime = 1000,
-                .impulseDataArrayLength = std::is_same_v<Configurations::precision, float> ? maxImpulseWhenFloat : maxImpulseWhenDouble + 1,
+                .impulseDataArrayLength = (std::is_same_v<Configurations::precision, float> ? maxImpulseWhenFloat : maxImpulseWhenDouble) + 1,
                 .driveHandleForcesMaxCapacity = 10,
             };
 
