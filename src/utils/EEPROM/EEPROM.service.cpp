@@ -14,11 +14,9 @@
 #include "./EEPROM.service.h"
 
 #include "../configuration.h"
+#include "../enums.h"
 #include "../macros.h"
 #include "../settings.model.h"
-
-enum class BleServiceFlag : unsigned char;
-enum class StrokeDetectionType : unsigned char;
 
 EEPROMService::EEPROMService(Preferences &_preferences) : preferences(_preferences)
 {
@@ -364,6 +362,13 @@ bool EEPROMService::validateDragFactorSettings(const RowerProfile::DragFactorSet
 
 bool EEPROMService::validateStrokePhaseDetectionSettings(const RowerProfile::StrokePhaseDetectionSettings &newStrokePhaseDetectionSettings) const
 {
+    if (!isInBounds(newStrokePhaseDetectionSettings.strokeDetectionType, StrokeDetectionType::Torque, StrokeDetectionType::Both))
+    {
+        Log.errorln("Invalid stroke detection type, should be between %d and %d", std::to_underlying(StrokeDetectionType::Torque), std::to_underlying(StrokeDetectionType::Both));
+
+        return false;
+    }
+
     constexpr unsigned char maxImpulseLength = std::is_same_v<Configurations::precision, float> ? maxImpulseWhenFloat : maxImpulseWhenDouble;
     if (!isInBounds(newStrokePhaseDetectionSettings.impulseDataArrayLength, static_cast<unsigned char>(3U), maxImpulseLength))
     {

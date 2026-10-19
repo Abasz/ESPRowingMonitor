@@ -685,6 +685,17 @@ TEST_CASE("EEPROMService", "[utils]")
 #if ENABLE_RUNTIME_SETTINGS
         SECTION("not save if any value is invalid")
         {
+            const auto invalidStrokeDetectionType = RowerProfile::StrokePhaseDetectionSettings{
+                .strokeDetectionType = StrokeDetectionType{3},
+                .minimumPoweredTorque = 1.0F,
+                .minimumDragTorque = 1.0F,
+                .minimumRecoverySlope = 1.0F,
+                .minimumRecoveryTime = 1000,
+                .minimumDriveTime = 1000,
+                .impulseDataArrayLength = 3,
+                .driveHandleForcesMaxCapacity = 10,
+            };
+
             const auto invalidImpulseDataArrayLengthTooLow = RowerProfile::StrokePhaseDetectionSettings{
                 .strokeDetectionType = StrokeDetectionType::Torque,
                 .minimumPoweredTorque = 1.0F,
@@ -718,6 +729,7 @@ TEST_CASE("EEPROMService", "[utils]")
                 .driveHandleForcesMaxCapacity = 0,
             };
 
+            eepromService.setStrokePhaseDetectionSettings(invalidStrokeDetectionType);
             eepromService.setStrokePhaseDetectionSettings(invalidImpulseDataArrayLengthTooLow);
             eepromService.setStrokePhaseDetectionSettings(invalidImpulseDataArrayLengthTooHigh);
             eepromService.setStrokePhaseDetectionSettings(invalidDriveHandleForcesMaxCapacity);

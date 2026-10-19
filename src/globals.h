@@ -1,7 +1,7 @@
 #pragma once
 
+#include <concepts>
 #include <string>
-#include <type_traits>
 
 #include "Arduino.h"
 #include "Preferences.h"
@@ -72,7 +72,7 @@ consteval bool isOdd(unsigned long number)
 };
 
 template <typename T>
-    requires std::is_arithmetic_v<T>
+    requires std::totally_ordered<T>
 constexpr bool
 isInBounds(const T &value, const T &lower, const T &upper)
 {

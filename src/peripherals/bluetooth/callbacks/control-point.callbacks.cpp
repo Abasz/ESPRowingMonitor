@@ -450,7 +450,7 @@ ResponseOpCodes ControlPointCallbacks::processStrokeDetectionSettingsChange(cons
 
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const unsigned char impulseAndDetection = message[bytePosition];
-    const auto strokeDetectionType = static_cast<StrokeDetectionType>(impulseAndDetection & 0x03);
+    const auto strokeDetectionType = StrokeDetectionType{static_cast<unsigned char>(impulseAndDetection & 0x03)};
     const unsigned char impulseDataArrayLength = (impulseAndDetection >> 2U) & 0x1F;
     bytePosition += ISettingsBleService::impulseAndDetectionTypePayloadSize;
 
