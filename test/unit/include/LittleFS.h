@@ -1,4 +1,6 @@
 // NOLINTBEGIN
+#pragma once
+
 #include <string>
 
 class LittleFSFS
