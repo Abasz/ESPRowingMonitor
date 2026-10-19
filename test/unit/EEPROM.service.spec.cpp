@@ -365,7 +365,7 @@ TEST_CASE("EEPROMService", "[utils]")
         {
             mockPreferences.ClearInvocationHistory();
 
-            eepromService.setBleServiceFlag(BleServiceFlag{7});
+            eepromService.setBleServiceFlag(BleServiceFlag{3});
 
             Verify(Method(mockPreferences, putUChar)).Exactly(0);
         }

@@ -46,15 +46,14 @@ void EEPROMService::setup()
 
 void EEPROMService::setLogLevel(const ArduinoLogLevel newLogLevel)
 {
-    const int intLogLevel = std::to_underlying(newLogLevel);
-    if (!isInBounds(intLogLevel, 0, 6))
+    if (!isInBounds(newLogLevel, ArduinoLogLevel::LogLevelSilent, ArduinoLogLevel::LogLevelVerbose))
     {
-        Log.errorln("Invalid LogLevel setting, should be between 0-6");
+        Log.errorln("Invalid LogLevel setting, should be between %d and %d", std::to_underlying(ArduinoLogLevel::LogLevelSilent), std::to_underlying(ArduinoLogLevel::LogLevelVerbose));
 
         return;
     }
 
-    preferences.putUChar(logLevelAddress, intLogLevel);
+    preferences.putUChar(logLevelAddress, std::to_underlying(newLogLevel));
     Log.setLevel(newLogLevel);
     logLevel = newLogLevel;
 }
@@ -93,15 +92,14 @@ void EEPROMService::setLogToSdCard(const bool shouldLogToSdCard)
 
 void EEPROMService::setBleServiceFlag(const BleServiceFlag newServiceFlag)
 {
-    const unsigned int intBleServiceFlag = std::to_underlying(newServiceFlag);
-    if (!isInBounds(intBleServiceFlag, 0U, 2U))
+    if (!isInBounds(newServiceFlag, BleServiceFlag::CpsService, BleServiceFlag::FtmsService))
     {
-        Log.errorln("Invalid BLE Service setting, should be between 0 or 2");
+        Log.errorln("Invalid BLE Service setting, should be between %d and %d", std::to_underlying(BleServiceFlag::CpsService), std::to_underlying(BleServiceFlag::FtmsService));
 
         return;
     }
 
-    preferences.putUChar(bleServiceFlagAddress, intBleServiceFlag);
+    preferences.putUChar(bleServiceFlagAddress, std::to_underlying(newServiceFlag));
 }
 
 void EEPROMService::setMachineSettings(const RowerProfile::MachineSettings newMachineSettings)

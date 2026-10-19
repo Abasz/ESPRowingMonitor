@@ -15,7 +15,7 @@ class ControlPointCallbacks final : public NimBLECharacteristicCallbacks
     ResponseOpCodes processSdCardLogging(const NimBLEAttValue &message);
     ResponseOpCodes processLogLevel(const NimBLEAttValue &message);
     ResponseOpCodes processDeltaTimeLogging(const NimBLEAttValue &message);
-    void processBleServiceChange(const NimBLEAttValue &message, NimBLECharacteristic *pCharacteristic);
+    ResponseOpCodes processBleServiceChange(const NimBLEAttValue &message);
     ResponseOpCodes processMachineSettingsChange(const NimBLEAttValue &message);
     ResponseOpCodes processSensorSignalSettingsChange(const NimBLEAttValue &message);
     ResponseOpCodes processDragFactorSettingsChange(const NimBLEAttValue &message);

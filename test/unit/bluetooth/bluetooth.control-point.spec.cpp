@@ -245,7 +245,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
                 std::to_underlying(SettingsOpCodes::SetLogLevel),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
-            When(Method(mockControlPointCharacteristic, getValue)).Return({std::to_underlying(SettingsOpCodes::SetLogLevel), 10});
+            When(Method(mockControlPointCharacteristic, getValue)).Return({std::to_underlying(SettingsOpCodes::SetLogLevel), 7});
 
             controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
 

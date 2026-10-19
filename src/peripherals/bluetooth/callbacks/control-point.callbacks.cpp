@@ -89,19 +89,9 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
     case SettingsOpCodes::ChangeBleService:
     {
         Log.infoln("Change BLE Service");
-
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-        if (message.size() != 2 || !isInBounds(static_cast<unsigned int>(message[1]), 0U, 2U))
-        {
-            pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, ResponseOpCodes::InvalidParameter));
-
-            break;
-        }
-
-        processBleServiceChange(message, pCharacteristic);
-
-        return;
+        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processBleServiceChange(message)));
     }
+    break;
 
     case SettingsOpCodes::SetSdCardLogging:
     {
@@ -177,7 +167,7 @@ ResponseOpCodes ControlPointCallbacks::processLogLevel(const NimBLEAttValue &mes
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto logLevel = message[1];
-    if (!isInBounds(static_cast<unsigned int>(logLevel), 0U, 6U))
+    if (!isInBounds(logLevel, std::to_underlying(ArduinoLogLevel::LogLevelSilent), std::to_underlying(ArduinoLogLevel::LogLevelVerbose)))
     {
         return ResponseOpCodes::InvalidParameter;
     }
@@ -245,8 +235,14 @@ ResponseOpCodes ControlPointCallbacks::processDeltaTimeLogging(const NimBLEAttVa
     return ResponseOpCodes::Successful;
 }
 
-void ControlPointCallbacks::processBleServiceChange(const NimBLEAttValue &message, NimBLECharacteristic *const pCharacteristic)
+ResponseOpCodes ControlPointCallbacks::processBleServiceChange(const NimBLEAttValue &message)
 {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    if (message.size() != 2 || !isInBounds(message[1], std::to_underlying(BleServiceFlag::CpsService), std::to_underlying(BleServiceFlag::FtmsService)))
+    {
+        return ResponseOpCodes::InvalidParameter;
+    }
+
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto newServiceFlag = BleServiceFlag{message[1]};
 
@@ -268,18 +264,13 @@ void ControlPointCallbacks::processBleServiceChange(const NimBLEAttValue &messag
 
     Log.infoln("New BLE Service: %s", flagString.c_str());
     eepromService.setBleServiceFlag(newServiceFlag);
-    std::array<unsigned char, 3U> temp = {
-        std::to_underlying(SettingsOpCodes::ResponseCode),
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-        message[0],
-        std::to_underlying(ResponseOpCodes::Successful)};
-    pCharacteristic->setValue(temp);
-    pCharacteristic->indicate();
 
     settingsBleService.broadcastSettings();
 
     Log.verboseln("Restarting device...");
     restartWithDelay(100);
+
+    return ResponseOpCodes::Successful;
 }
 
 ResponseOpCodes ControlPointCallbacks::processMachineSettingsChange(const NimBLEAttValue &message)
