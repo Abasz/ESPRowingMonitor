@@ -93,8 +93,8 @@
 		"testMate.cpp.debug.configTemplate": {
 			"type": "cppdbg",
 			"request": "launch",
-			"program": "${workspaceFolder}/build/test.out",
-			"args": [],
+			"program": "${exec}",
+			"args": "${argsArray}",
 			"stopAtEntry": false,
 			"cwd": "${workspaceFolder}",
 			"environment": [],

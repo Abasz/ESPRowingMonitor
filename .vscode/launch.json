@@ -37,7 +37,7 @@
             "name": "C++ Test Debug",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/test.out",
+            "program": "${workspaceFolder}/build/test/unit/test.out",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

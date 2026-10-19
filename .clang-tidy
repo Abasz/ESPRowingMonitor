@@ -34,5 +34,4 @@ CheckOptions:
 ExtraArgs:
   - -Wno-missing-template-arg-list-after-template-kw
   - -O3
-  - -std=c++26
 HeaderFilterRegex: '.*(src|test).*/.*(.cpp|.h)$'
