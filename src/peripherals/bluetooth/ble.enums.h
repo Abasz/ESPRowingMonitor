@@ -37,8 +37,13 @@ enum class SettingsOpCodes : unsigned char
     SetDragFactorSettings = 23U,
     SetStrokeDetectionSettings = 24U,
     RestartDevice = 31U,
-    ResponseCode = 32U,
-    ResponseCodeFtms = 128U,
+};
+
+enum class ControlPointResponseCodes : unsigned char
+{
+    Csc = 16U,
+    Cps = 32U,
+    Ftms = 128U,
 };
 
 enum class ResponseOpCodes : unsigned char

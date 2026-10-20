@@ -63,20 +63,62 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
 
     SECTION("indicate OperationFailed response when request is empty")
     {
-        std::array<unsigned char, 3U> operationFailedResponse = {
-            std::to_underlying(SettingsOpCodes::ResponseCode),
-            static_cast<unsigned char>(0),
-            std::to_underlying(ResponseOpCodes::OperationFailed)};
+        SECTION("in CPS mode with the CPS response code")
+        {
+            std::array<unsigned char, 3U> operationFailedResponse = {
+                std::to_underlying(ControlPointResponseCodes::Cps),
+                static_cast<unsigned char>(0),
+                std::to_underlying(ResponseOpCodes::OperationFailed)};
 
-        When(Method(mockControlPointCharacteristic, getValue)).Return({});
+            When(Method(mockControlPointCharacteristic, getValue)).Return({});
+            When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn({BleServiceFlag::CpsService});
 
-        controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
 
-        Verify(Method(mockControlPointCharacteristic, getValue)).Once();
-        Verify(Method(mockControlPointCharacteristic, indicate)).Once();
-        Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
-                   .Using(Eq(operationFailedResponse)))
-            .Once();
+            Verify(Method(mockControlPointCharacteristic, getValue)).Once();
+            Verify(Method(mockControlPointCharacteristic, indicate)).Once();
+            Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
+                       .Using(Eq(operationFailedResponse)))
+                .Once();
+        }
+
+        SECTION("in CSC mode with the CSC response code")
+        {
+            std::array<unsigned char, 3U> operationFailedResponse = {
+                std::to_underlying(ControlPointResponseCodes::Csc),
+                static_cast<unsigned char>(0),
+                std::to_underlying(ResponseOpCodes::OperationFailed)};
+
+            When(Method(mockControlPointCharacteristic, getValue)).Return({});
+            When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn({BleServiceFlag::CscService});
+
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+
+            Verify(Method(mockControlPointCharacteristic, getValue)).Once();
+            Verify(Method(mockControlPointCharacteristic, indicate)).Once();
+            Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
+                       .Using(Eq(operationFailedResponse)))
+                .Once();
+        }
+
+        SECTION("in FTMS mode with the FTMS response code")
+        {
+            std::array<unsigned char, 3U> operationFailedResponse = {
+                std::to_underlying(ControlPointResponseCodes::Ftms),
+                static_cast<unsigned char>(0),
+                std::to_underlying(ResponseOpCodes::OperationFailed)};
+
+            When(Method(mockControlPointCharacteristic, getValue)).Return({});
+            When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn({BleServiceFlag::FtmsService});
+
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+
+            Verify(Method(mockControlPointCharacteristic, getValue)).Once();
+            Verify(Method(mockControlPointCharacteristic, indicate)).Once();
+            Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
+                       .Using(Eq(operationFailedResponse)))
+                .Once();
+        }
     }
 
     SECTION("when unkown OpCode is sent")
@@ -86,7 +128,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
             const auto ftmsStatusOpCode = std::to_underlying(SettingsOpCodes::RequestControlFtms);
 
             std::array<unsigned char, 3U> controlNotPermittedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCodeFtms),
+                std::to_underlying(ControlPointResponseCodes::Ftms),
                 static_cast<unsigned char>(ftmsStatusOpCode),
                 std::to_underlying(ResponseOpCodes::ControlNotPermitted),
             };
@@ -108,7 +150,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
             const auto ftmsResetOpCode = std::to_underlying(SettingsOpCodes::SetCumulativeValue);
 
             std::array<unsigned char, 3U> controlNotPermittedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCodeFtms),
+                std::to_underlying(ControlPointResponseCodes::Ftms),
                 static_cast<unsigned char>(ftmsResetOpCode),
                 std::to_underlying(ResponseOpCodes::ControlNotPermitted),
             };
@@ -130,7 +172,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
             const auto ftmsStartOrResumeOpCode = std::to_underlying(SettingsOpCodes::RequestChainLength);
 
             std::array<unsigned char, 3U> controlNotPermittedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCodeFtms),
+                std::to_underlying(ControlPointResponseCodes::Ftms),
                 static_cast<unsigned char>(ftmsStartOrResumeOpCode),
                 std::to_underlying(ResponseOpCodes::ControlNotPermitted),
             };
@@ -152,7 +194,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
             const auto ftmsStopOrPauseOpCode = std::to_underlying(SettingsOpCodes::SetChainWeight);
 
             std::array<unsigned char, 3U> controlNotPermittedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCodeFtms),
+                std::to_underlying(ControlPointResponseCodes::Ftms),
                 static_cast<unsigned char>(ftmsStopOrPauseOpCode),
                 std::to_underlying(ResponseOpCodes::ControlNotPermitted),
             };
@@ -174,7 +216,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
             const auto unsupportedOpCode = 60;
 
             std::array<unsigned char, 3U> unsupportedOperationFtmsResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCodeFtms),
+                std::to_underlying(ControlPointResponseCodes::Ftms),
                 static_cast<unsigned char>(unsupportedOpCode),
                 std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
             };
@@ -191,12 +233,34 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
                 .Once();
         }
 
-        SECTION("and BleService is not FTMS should indicate UnsupportedOpCode")
+        SECTION("and OpCode is outside FTMS range in CPS mode should indicate UnsupportedOpCode with the CPS response code")
         {
             const auto unsupportedOpCode = 60;
 
             std::array<unsigned char, 3U> unsupportedOperationResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Cps),
+                static_cast<unsigned char>(unsupportedOpCode),
+                std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
+            };
+
+            When(Method(mockControlPointCharacteristic, getValue)).Return({unsupportedOpCode});
+            When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn({BleServiceFlag::CpsService});
+
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+
+            Verify(Method(mockControlPointCharacteristic, getValue)).Once();
+            Verify(Method(mockControlPointCharacteristic, indicate)).Once();
+            Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
+                       .Using(Eq(unsupportedOperationResponse)))
+                .Once();
+        }
+
+        SECTION("and OpCode is outside FTMS range in CSC mode should indicate UnsupportedOpCode with the CSC response code")
+        {
+            const auto unsupportedOpCode = 60;
+
+            std::array<unsigned char, 3U> unsupportedOperationResponse = {
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 static_cast<unsigned char>(unsupportedOpCode),
                 std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
             };
@@ -213,12 +277,34 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
                 .Once();
         }
 
-        SECTION("and FTMS-range opcode sent in non-FTMS mode should indicate UnsupportedOpCode")
+        SECTION("and FTMS-range OpCode in CPS mode should indicate UnsupportedOpCode with the CPS response code")
         {
             const auto ftmsStartResumeOpCode = std::to_underlying(SettingsOpCodes::RequestChainLength);
 
             std::array<unsigned char, 3U> unsupportedOperationResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Cps),
+                static_cast<unsigned char>(ftmsStartResumeOpCode),
+                std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
+            };
+
+            When(Method(mockControlPointCharacteristic, getValue)).Return({ftmsStartResumeOpCode});
+            When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn({BleServiceFlag::CpsService});
+
+            controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+
+            Verify(Method(mockControlPointCharacteristic, getValue)).Once();
+            Verify(Method(mockControlPointCharacteristic, indicate)).Once();
+            Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>))
+                       .Using(Eq(unsupportedOperationResponse)))
+                .Once();
+        }
+
+        SECTION("and FTMS-range OpCode in CSC mode should indicate UnsupportedOpCode with the CSC response code")
+        {
+            const auto ftmsStartResumeOpCode = std::to_underlying(SettingsOpCodes::RequestChainLength);
+
+            std::array<unsigned char, 3U> unsupportedOperationResponse = {
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 static_cast<unsigned char>(ftmsStartResumeOpCode),
                 std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
             };
@@ -241,7 +327,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when log level settings is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetLogLevel),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -259,7 +345,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when log level settings is missing return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetLogLevel),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -277,7 +363,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when log level settings is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetLogLevel),
                 std::to_underlying(ResponseOpCodes::Successful)};
             const auto expectedLogLevel = ArduinoLogLevel::LogLevelInfo;
@@ -312,7 +398,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when BLE service settings is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::ChangeBleService),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -330,7 +416,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when BLE service settings is missing return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::ChangeBleService),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -348,7 +434,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when BLE service setting is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::ChangeBleService),
                 std::to_underlying(ResponseOpCodes::Successful)};
             const auto expectedBleService = BleServiceFlag::FtmsService;
@@ -391,7 +477,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when Delta Time logging setting is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSdCardLogging),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -409,7 +495,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when Delta Time logging setting is missing return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSdCardLogging),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -427,7 +513,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when SD Card logging settings is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSdCardLogging),
                 std::to_underlying(ResponseOpCodes::Successful)};
             const auto expectedSdCardLogging = true;
@@ -463,7 +549,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when Delta Time logging setting is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetDeltaTimeLogging),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -481,7 +567,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when Delta Time logging setting is missing return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetDeltaTimeLogging),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
@@ -499,7 +585,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when Delta Time logging setting is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetDeltaTimeLogging),
                 std::to_underlying(ResponseOpCodes::Successful)};
             const auto expectedDeltaTimeLogging = true;
@@ -533,7 +619,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
     SECTION("handle RestartDevice request")
     {
         std::array<unsigned char, 3U> successResponse = {
-            std::to_underlying(SettingsOpCodes::ResponseCode),
+            std::to_underlying(ControlPointResponseCodes::Csc),
             std::to_underlying(SettingsOpCodes::RestartDevice),
             std::to_underlying(ResponseOpCodes::Successful)};
 
@@ -563,7 +649,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings payload size is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetMachineSettings),
                 std::to_underlying(ResponseOpCodes::InvalidParameter),
             };
@@ -586,7 +672,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings values are invalid return OperationFailed response")
         {
             std::array<unsigned char, 3U> operationsFailedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetMachineSettings),
                 std::to_underlying(ResponseOpCodes::OperationFailed),
             };
@@ -619,7 +705,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when MachineSettings is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetMachineSettings),
                 std::to_underlying(ResponseOpCodes::Successful),
             };
@@ -681,7 +767,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when runtime settings are disabled return UnsupportedOpCode response")
         {
             std::array<unsigned char, 3U> unsupportedParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetMachineSettings),
                 std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
             };
@@ -707,7 +793,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings payload size is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
                 std::to_underlying(ResponseOpCodes::InvalidParameter),
             };
@@ -729,7 +815,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings values are invalid return OperationFailed response")
         {
             std::array<unsigned char, 3U> operationsFailedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
                 std::to_underlying(ResponseOpCodes::OperationFailed),
             };
@@ -756,7 +842,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when rotation debounce is zero return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
                 std::to_underlying(ResponseOpCodes::InvalidParameter),
             };
@@ -779,7 +865,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when rotation debounce in microseconds exceeds unsigned short return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
                 std::to_underlying(ResponseOpCodes::InvalidParameter),
             };
@@ -820,7 +906,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when SensorSignalSettings is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetSensorSignalSettings),
                 std::to_underlying(ResponseOpCodes::Successful),
             };
@@ -867,7 +953,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when runtime settings are disabled return UnsupportedOpCode response")
         {
             std::array<unsigned char, 3U> unsupportedParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetMachineSettings),
                 std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
             };
@@ -895,7 +981,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings payload size is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetDragFactorSettings),
                 std::to_underlying(ResponseOpCodes::InvalidParameter),
             };
@@ -918,7 +1004,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings values are invalid return OperationFailed response")
         {
             std::array<unsigned char, 3U> operationsFailedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetDragFactorSettings),
                 std::to_underlying(ResponseOpCodes::OperationFailed),
             };
@@ -949,7 +1035,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when DragFactorSettings is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetDragFactorSettings),
                 std::to_underlying(ResponseOpCodes::Successful),
             };
@@ -1005,7 +1091,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when runtime settings are disabled return UnsupportedOpCode response")
         {
             std::array<unsigned char, 3U> unsupportedParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetDragFactorSettings),
                 std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
             };
@@ -1031,7 +1117,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings payload size is invalid return InvalidParameter response")
         {
             std::array<unsigned char, 3U> invalidParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetStrokeDetectionSettings),
                 std::to_underlying(ResponseOpCodes::InvalidParameter),
             };
@@ -1054,7 +1140,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when settings values are invalid return OperationFailed response")
         {
             std::array<unsigned char, 3U> operationsFailedResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetStrokeDetectionSettings),
                 std::to_underlying(ResponseOpCodes::OperationFailed),
             };
@@ -1092,7 +1178,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when StrokeDetectionSettings is valid")
         {
             std::array<unsigned char, 3U> successResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetStrokeDetectionSettings),
                 std::to_underlying(ResponseOpCodes::Successful),
             };
@@ -1159,7 +1245,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         SECTION("and when runtime settings are disabled return UnsupportedOpCode response")
         {
             std::array<unsigned char, 3U> unsupportedParameterResponse = {
-                std::to_underlying(SettingsOpCodes::ResponseCode),
+                std::to_underlying(ControlPointResponseCodes::Csc),
                 std::to_underlying(SettingsOpCodes::SetStrokeDetectionSettings),
                 std::to_underlying(ResponseOpCodes::UnsupportedOpCode),
             };

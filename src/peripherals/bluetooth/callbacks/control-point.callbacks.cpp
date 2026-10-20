@@ -22,16 +22,30 @@
 
 namespace
 {
-    [[nodiscard]] auto makeResponse(
-        const SettingsOpCodes opCode,
+    [[nodiscard]] constexpr std::array<unsigned char, 3U> makeResponse(
+        const ControlPointResponseCodes responseCode,
         const SettingsOpCodes echoedOpCode,
-        const ResponseOpCodes result) noexcept -> std::array<unsigned char, 3U>
+        const ResponseOpCodes result) noexcept
     {
         return {
-            std::to_underlying(opCode),
+            std::to_underlying(responseCode),
             std::to_underlying(echoedOpCode),
             std::to_underlying(result),
         };
+    }
+
+    [[nodiscard]] constexpr ControlPointResponseCodes standardResponseCode(const BleServiceFlag serviceFlag) noexcept
+    {
+        switch (serviceFlag)
+        {
+        case BleServiceFlag::CpsService:
+            return ControlPointResponseCodes::Cps;
+        case BleServiceFlag::CscService:
+            return ControlPointResponseCodes::Csc;
+        case BleServiceFlag::FtmsService:
+            return ControlPointResponseCodes::Ftms;
+        }
+        std::unreachable();
     }
 }
 
@@ -45,10 +59,13 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
 
     Log.verboseln("Incoming connection");
 
+    const auto serviceFlag = eepromService.getBleServiceFlag();
+    const auto responseCode = standardResponseCode(serviceFlag);
+
     if (message.size() == 0)
     {
         Log.infoln("Invalid request, no Op Code");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, SettingsOpCodes{0U}, ResponseOpCodes::OperationFailed));
+        pCharacteristic->setValue(makeResponse(responseCode, SettingsOpCodes{0U}, ResponseOpCodes::OperationFailed));
         pCharacteristic->indicate();
 
         return;
@@ -59,7 +76,7 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
 
     Log.infoln("Op Code: %d; Length: %d", std::to_underlying(opCode), message.size());
 
-    const auto isFtms = eepromService.getBleServiceFlag() == BleServiceFlag::FtmsService;
+    const auto isFtms = serviceFlag == BleServiceFlag::FtmsService;
 
     switch (opCode)
     {
@@ -72,73 +89,70 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
     {
         Log.infoln("%s Op Code: %d", isFtms ? "Control Not Permitted" : "Not Supported", std::to_underlying(opCode));
 
-        pCharacteristic->setValue(makeResponse(
-            isFtms ? SettingsOpCodes::ResponseCodeFtms : SettingsOpCodes::ResponseCode,
-            opCode,
-            isFtms ? ResponseOpCodes::ControlNotPermitted : ResponseOpCodes::UnsupportedOpCode));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, isFtms ? ResponseOpCodes::ControlNotPermitted : ResponseOpCodes::UnsupportedOpCode));
     }
     break;
 
     case SettingsOpCodes::SetLogLevel:
     {
         Log.infoln("Set LogLevel");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processLogLevel(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processLogLevel(message)));
     }
     break;
 
     case SettingsOpCodes::ChangeBleService:
     {
         Log.infoln("Change BLE Service");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processBleServiceChange(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processBleServiceChange(message)));
     }
     break;
 
     case SettingsOpCodes::SetSdCardLogging:
     {
         Log.infoln("Change Sd Card Logging");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processSdCardLogging(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processSdCardLogging(message)));
     }
     break;
 
     case SettingsOpCodes::SetDeltaTimeLogging:
     {
         Log.infoln("Change deltaTime logging");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processDeltaTimeLogging(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processDeltaTimeLogging(message)));
     }
     break;
 
     case SettingsOpCodes::SetMachineSettings:
     {
         Log.infoln("Change Machine Settings");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processMachineSettingsChange(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processMachineSettingsChange(message)));
     }
     break;
 
     case SettingsOpCodes::SetSensorSignalSettings:
     {
         Log.infoln("Change Sensor Signal Filter Settings");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processSensorSignalSettingsChange(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processSensorSignalSettingsChange(message)));
     }
     break;
 
     case SettingsOpCodes::SetDragFactorSettings:
     {
         Log.infoln("Change Drag Factor Settings");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processDragFactorSettingsChange(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processDragFactorSettingsChange(message)));
     }
     break;
 
     case SettingsOpCodes::SetStrokeDetectionSettings:
     {
         Log.infoln("Change Stroke Detection Settings");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processStrokeDetectionSettingsChange(message)));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, processStrokeDetectionSettingsChange(message)));
     }
     break;
 
     case SettingsOpCodes::RestartDevice:
     {
         Log.verboseln("Restarting device...");
-        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, ResponseOpCodes::Successful));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, ResponseOpCodes::Successful));
         restartWithDelay(100);
     }
     break;
@@ -146,10 +160,7 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
     default:
     {
         Log.infoln("Not Supported Op Code: %d", std::to_underlying(opCode));
-        pCharacteristic->setValue(makeResponse(
-            isFtms ? SettingsOpCodes::ResponseCodeFtms : SettingsOpCodes::ResponseCode,
-            opCode,
-            ResponseOpCodes::UnsupportedOpCode));
+        pCharacteristic->setValue(makeResponse(responseCode, opCode, ResponseOpCodes::UnsupportedOpCode));
     }
     break;
     }
