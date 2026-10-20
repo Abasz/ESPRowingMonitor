@@ -457,9 +457,9 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
 
         SECTION("notify PSC with the correct binary data")
         {
-            const auto expectedRevTime = static_cast<unsigned short>(std::lroundl((metrics.revTime / secInMicroSec) * 2'048) % USHRT_MAX);
+            const unsigned short expectedRevTime = 40U * 2'048U % 65'536U;
             const auto expectedDistance = static_cast<unsigned int>(std::lround(metrics.distance));
-            const auto expectedStrokeTime = static_cast<unsigned short>(std::lroundl((metrics.strokeTime / secInMicroSec) * 1'024) % USHRT_MAX);
+            const unsigned short expectedStrokeTime = 40U * 1'024U;
             const auto expectedAvgStrokePower = static_cast<short>(std::lround(metrics.avgStrokePower));
 
             const auto length = 14U;
@@ -493,9 +493,9 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
 
         SECTION("notify CSC with the correct binary data")
         {
-            const auto expectedRevTime = static_cast<unsigned short>(std::lroundl((metrics.revTime / secInMicroSec) * 1'024) % USHRT_MAX);
+            const unsigned short expectedRevTime = 40U * 1'024U;
             const auto expectedDistance = static_cast<unsigned int>(std::lround(metrics.distance));
-            const auto expectedStrokeTime = static_cast<unsigned short>(std::lroundl((metrics.strokeTime / secInMicroSec) * 1'024) % USHRT_MAX);
+            const unsigned short expectedStrokeTime = 40U * 1'024U;
 
             const auto length = 11U;
             std::array<unsigned char, length> expectedData = {
@@ -521,6 +521,80 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
 
             Verify(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, length>)).Using(Eq(expectedData))).Once();
             Verify(Method(mockBaseMetricsCharacteristic, notify)).Once();
+        }
+
+        SECTION("send the last PSC wheel event time before the wrap as 65535 ticks")
+        {
+            std::array<unsigned char, 14U> payload{};
+            When(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, 14U>))).AlwaysDo([&payload](const std::array<unsigned char, 14U> value)
+                                                                                                                                 { payload = value; });
+
+            auto wrappedMetrics = metrics;
+            wrappedMetrics.revTime = (65'535ULL * 1'000'000ULL + 500'000ULL) / 2'048ULL;
+
+            baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::CpsService);
+
+            baseMetricsBleService.broadcastBaseMetrics(wrappedMetrics);
+
+            CHECK(payload.at(8) == 0xFF);
+            CHECK(payload.at(9) == 0xFF);
+        }
+
+        SECTION("wrap the PSC wheel event time at 65536 ticks of 1/2048 s")
+        {
+            std::array<unsigned char, 14U> payload{};
+            When(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, 14U>))).AlwaysDo([&payload](const std::array<unsigned char, 14U> value)
+                                                                                                                                 { payload = value; });
+
+            auto wrappedMetrics = metrics;
+            wrappedMetrics.revTime = (65'535ULL * 1'000'000ULL + 500'000ULL) / 2'048ULL + 1ULL;
+
+            baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::CpsService);
+
+            baseMetricsBleService.broadcastBaseMetrics(wrappedMetrics);
+
+            CHECK(payload.at(8) == 0x00);
+            CHECK(payload.at(9) == 0x00);
+        }
+
+        SECTION("send the last CSC event times before the wrap as 65535 ticks")
+        {
+            std::array<unsigned char, 11U> payload{};
+            When(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, 11U>))).AlwaysDo([&payload](const std::array<unsigned char, 11U> value)
+                                                                                                                                 { payload = value; });
+
+            auto wrappedMetrics = metrics;
+            wrappedMetrics.revTime = (65'535ULL * 1'000'000ULL + 500'000ULL) / 1'024ULL;
+            wrappedMetrics.strokeTime = (65'535ULL * 1'000'000ULL + 500'000ULL) / 1'024ULL;
+
+            baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::CscService);
+
+            baseMetricsBleService.broadcastBaseMetrics(wrappedMetrics);
+
+            CHECK(payload.at(5) == 0xFF);
+            CHECK(payload.at(6) == 0xFF);
+            CHECK(payload.at(9) == 0xFF);
+            CHECK(payload.at(10) == 0xFF);
+        }
+
+        SECTION("wrap the CSC event times at 65536 ticks of 1/1024 s")
+        {
+            std::array<unsigned char, 11U> payload{};
+            When(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, 11U>))).AlwaysDo([&payload](const std::array<unsigned char, 11U> value)
+                                                                                                                                 { payload = value; });
+
+            auto wrappedMetrics = metrics;
+            wrappedMetrics.revTime = (65'535ULL * 1'000'000ULL + 500'000ULL) / 1'024ULL + 1ULL;
+            wrappedMetrics.strokeTime = (65'535ULL * 1'000'000ULL + 500'000ULL) / 1'024ULL + 1ULL;
+
+            baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::CscService);
+
+            baseMetricsBleService.broadcastBaseMetrics(wrappedMetrics);
+
+            CHECK(payload.at(5) == 0x00);
+            CHECK(payload.at(6) == 0x00);
+            CHECK(payload.at(9) == 0x00);
+            CHECK(payload.at(10) == 0x00);
         }
 
         SECTION("notify FTMS with the correct binary data")
@@ -625,6 +699,44 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
 
                 Verify(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, length>)).Using(Eq(expectedData))).Once();
                 Verify(Method(mockBaseMetricsCharacteristic, notify)).Once();
+            }
+
+            SECTION("when pace is above the maximum of its field")
+            {
+                std::array<unsigned char, 14U> payload{};
+                When(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, 14U>))).AlwaysDo([&payload](const std::array<unsigned char, 14U> value)
+                                                                                                                              { payload = value; });
+
+                auto slowMetrics = metrics;
+                slowMetrics.previousDistance = 400.0;
+                slowMetrics.distance = 400.05;
+
+                baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::FtmsService);
+
+                baseMetricsBleService.broadcastBaseMetrics(slowMetrics);
+
+                CHECK(payload.at(8) == 0xFF);
+                CHECK(payload.at(9) == 0xFF);
+            }
+
+            SECTION("when pace is above the range of a long")
+            {
+                std::array<unsigned char, 14U> payload{};
+                When(OverloadedMethod(mockBaseMetricsCharacteristic, setValue, void(const std::array<unsigned char, 14U>))).AlwaysDo([&payload](const std::array<unsigned char, 14U> value)
+                                                                                                                              { payload = value; });
+
+                auto backwardsMetrics = metrics;
+                backwardsMetrics.previousRevTime = 40'000'000ULL;
+                backwardsMetrics.revTime = 30'000'000ULL;
+                backwardsMetrics.previousDistance = 400.0;
+                backwardsMetrics.distance = 400.05;
+
+                baseMetricsBleService.setup(&mockNimBLEServer.get(), BleServiceFlag::FtmsService);
+
+                baseMetricsBleService.broadcastBaseMetrics(backwardsMetrics);
+
+                CHECK(payload.at(8) == 0xFF);
+                CHECK(payload.at(9) == 0xFF);
             }
 
             SECTION("when in stopped state")
