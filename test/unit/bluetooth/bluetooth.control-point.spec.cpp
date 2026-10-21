@@ -467,7 +467,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
 
             SECTION("restart device")
             {
-                Verify(Method(mockGlobals, restartWithDelay)).Once();
+                Verify(Method(mockGlobals, restartWithDelay).Using(100UL)).Once();
             }
         }
     }
@@ -639,7 +639,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
 
         SECTION("restart device")
         {
-            Verify(Method(mockGlobals, restartWithDelay)).Once();
+            Verify(Method(mockGlobals, restartWithDelay).Using(100UL)).Once();
         }
     }
 

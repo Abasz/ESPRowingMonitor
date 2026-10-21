@@ -230,7 +230,8 @@ void OtaUpdaterService::handleInstall()
 
     Log.infoln("OTA installed, restarting device...");
 
-    restartWithDelay(500);
+    constexpr unsigned long restartDelayMs = 500UL;
+    restartWithDelay(restartDelayMs);
 }
 
 void OtaUpdaterService::handleError(OtaResponseOpCodes errorCode)

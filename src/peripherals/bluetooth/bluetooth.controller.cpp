@@ -185,7 +185,7 @@ void BluetoothController::setupBleDevice()
 
     pServer->advertiseOnDisconnect(true);
 
-    pServer->setCallbacks(&connectionManagerCallbacks);
+    pServer->setCallbacks(&connectionManagerCallbacks, false);
 
     setupServices();
     setupAdvertisement(deviceName);

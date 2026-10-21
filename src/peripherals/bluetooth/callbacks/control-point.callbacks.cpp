@@ -22,6 +22,8 @@
 
 namespace
 {
+    constexpr unsigned long restartDelayMs = 100UL;
+
     [[nodiscard]] constexpr std::array<unsigned char, 3U> makeResponse(
         const ControlPointResponseCodes responseCode,
         const SettingsOpCodes echoedOpCode,
@@ -153,7 +155,7 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
     {
         Log.verboseln("Restarting device...");
         pCharacteristic->setValue(makeResponse(responseCode, opCode, ResponseOpCodes::Successful));
-        restartWithDelay(100);
+        restartWithDelay(restartDelayMs);
     }
     break;
 
@@ -279,7 +281,7 @@ ResponseOpCodes ControlPointCallbacks::processBleServiceChange(const NimBLEAttVa
     settingsBleService.broadcastSettings();
 
     Log.verboseln("Restarting device...");
-    restartWithDelay(100);
+    restartWithDelay(restartDelayMs);
 
     return ResponseOpCodes::Successful;
 }

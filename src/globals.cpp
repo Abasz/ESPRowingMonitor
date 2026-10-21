@@ -8,6 +8,7 @@
 #include "esp_check.h"
 #include "esp_err.h"
 #include "esp_mac.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "soc/soc.h"
 
@@ -116,12 +117,17 @@ void detachRotationInterrupt()
     isRotationCaptureEnabled = false;
 }
 
-void restartWithDelay(const unsigned long millis)
+void restartWithDelay(const unsigned long delayMs)
 {
-    auto *const timer = timerBegin(1e6);
-    timerAttachInterrupt(timer, []() IRAM_ATTR
-                         { esp_restart(); });
-    timerAlarm(timer, millis * 1'000, false, 0);
+    const esp_timer_create_args_t restartTimerArguments{
+        .callback = [](void * /* arg */)
+        { esp_restart(); },
+        .name = "restart",
+    };
+
+    esp_timer_handle_t restartTimer = nullptr;
+    ESP_ERROR_CHECK(esp_timer_create(&restartTimerArguments, &restartTimer));
+    ESP_ERROR_CHECK(esp_timer_start_once(restartTimer, delayMs * 1'000ULL));
 }
 
 void printPrefix(Print *const _logOutput, const int logLevel)

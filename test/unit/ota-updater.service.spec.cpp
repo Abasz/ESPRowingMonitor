@@ -587,7 +587,7 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                     {
                         otaService.onData(endRequest, 256);
 
-                        Verify(Method(mockGlobals, restartWithDelay)).Once();
+                        Verify(Method(mockGlobals, restartWithDelay).Using(500UL)).Once();
                     }
                 }
             }

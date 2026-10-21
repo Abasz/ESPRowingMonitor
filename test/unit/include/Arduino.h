@@ -14,11 +14,9 @@ using BaseType_t = int;
 using UBaseType_t = unsigned int;
 using TaskFunction_t = void (*)(void *);
 using TaskHandle_t = void *;
-using voidFuncPtr = void (*)();
 
 inline constexpr BaseType_t pdPASS = 1;
 
-struct hw_timer_t;
 struct portMUX_TYPE;
 // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
 enum esp_mac_type_t : unsigned char;
@@ -80,6 +78,7 @@ public:
     virtual void vPortEnterCriticalSafe(portMUX_TYPE *mux) = 0;
     virtual void vPortExitCriticalSafe(portMUX_TYPE *mux) = 0;
     virtual int esp_read_mac(unsigned char *mac, esp_mac_type_t type) = 0;
+    virtual void esp_restart() = 0;
 };
 
 extern fakeit::Mock<MockArduino> mockArduino;
@@ -150,15 +149,6 @@ inline BaseType_t xTaskCreatePinnedToCore(TaskFunction_t pvTaskCode,
         pvCreatedTask,
         xCoreID);
 }
-
-inline void timerAttachInterrupt(hw_timer_t *timer, voidFuncPtr userFunc) {}
-inline void timerAlarm(hw_timer_t *timer, unsigned long long alarm_value, bool autoreload, unsigned long long reload_count) {}
-inline hw_timer_t *timerBegin(unsigned int frequency)
-{
-    return nullptr;
-}
-
-inline void esp_restart() {}
 
 class HardwareSerial : public Print
 {

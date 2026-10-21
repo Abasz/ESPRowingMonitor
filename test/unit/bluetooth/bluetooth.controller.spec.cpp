@@ -306,6 +306,15 @@ TEST_CASE("BluetoothController", "[peripheral]")
             Verify(Method(mockNimBLEServer, createServer)).Once();
         }
 
+        SECTION("should keep ownership of the server callbacks")
+        {
+            mockNimBLEServer.get().deleteCallbacks = true;
+
+            bluetoothController.setup();
+
+            REQUIRE_FALSE(mockNimBLEServer.get().deleteCallbacks);
+        }
+
         SECTION("should create battery service and related characteristics")
         {
             Mock<NimBLEService> mockBatteryNimBLEService;

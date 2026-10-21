@@ -169,6 +169,7 @@ protected:
 
 public:
     NimBLEServerCallbacks *callbacks = nullptr;
+    bool deleteCallbacks = true;
 
     virtual void createServer() = 0;
 
@@ -180,9 +181,10 @@ public:
     virtual void setPower(int powerLevel) = 0;
     virtual void setSecurityAuth(bool bonding, bool middleProtection, bool secureConnection) = 0;
     virtual void advertiseOnDisconnect(bool restart) = 0;
-    void setCallbacks(NimBLEServerCallbacks *pCallbacks)
+    void setCallbacks(NimBLEServerCallbacks *pCallbacks, const bool _deleteCallbacks = true)
     {
         callbacks = pCallbacks;
+        deleteCallbacks = _deleteCallbacks;
     };
     virtual unsigned short getPeerMTU(unsigned short conn_id) = 0;
 };

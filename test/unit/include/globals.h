@@ -14,7 +14,7 @@ public:
     virtual void setupRotationCapture() = 0;
     virtual void attachRotationInterrupt() = 0;
     virtual void detachRotationInterrupt() = 0;
-    virtual void restartWithDelay(unsigned long millis = 0) = 0;
+    virtual void restartWithDelay(unsigned long delayMs) = 0;
 };
 
 extern fakeit::Mock<Globals> mockGlobals;
@@ -22,7 +22,7 @@ extern fakeit::Mock<Globals> mockGlobals;
 void setupRotationCapture();
 void attachRotationInterrupt();
 void detachRotationInterrupt();
-void restartWithDelay(unsigned long millis = 0);
+void restartWithDelay(unsigned long delayMs);
 
 std::string generateSerial();
 

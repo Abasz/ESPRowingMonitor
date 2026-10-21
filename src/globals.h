@@ -59,7 +59,7 @@ void setupRotationCapture();
 void attachRotationInterrupt();
 void detachRotationInterrupt();
 
-void restartWithDelay(unsigned long millis = 0);
+void restartWithDelay(unsigned long delayMs);
 
 void printPrefix(Print *_logOutput, int logLevel);
 void printTimestamp(Print *_logOutput);

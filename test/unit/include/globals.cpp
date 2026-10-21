@@ -27,9 +27,9 @@ void detachRotationInterrupt()
     mockGlobals.get().detachRotationInterrupt();
 }
 
-void restartWithDelay(const unsigned long millis)
+void restartWithDelay(const unsigned long delayMs)
 {
-    mockGlobals.get().restartWithDelay(millis);
+    mockGlobals.get().restartWithDelay(delayMs);
 }
 
 std::string generateSerial()
