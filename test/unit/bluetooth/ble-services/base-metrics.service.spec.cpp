@@ -15,6 +15,7 @@
 
 #include "../../include/Arduino.h"
 #include "../../include/NimBLEDevice.h"
+#include "../../include/esp_err.h"
 
 #include "../../../../src/peripherals/bluetooth/ble-metrics.model.h"
 #include "../../../../src/peripherals/bluetooth/ble-services/base-metrics.service.h"
@@ -840,6 +841,16 @@ TEST_CASE("BaseMetricsBleService", "[ble-service]")
             baseMetricsBleService.broadcastBaseMetrics(metrics);
 
             Verify(Method(mockArduino, vTaskDelete).Using(nullptr)).Once();
+        }
+
+        SECTION("trigger ESP_ERR_NOT_FOUND if BaseMetricsBleService setup() method was not called")
+        {
+            Fake(Method(mockArduino, abort));
+
+            REQUIRE_THROWS(baseMetricsBleService.broadcastBaseMetrics(metrics));
+
+            Verify(Method(mockArduino, abort).Using(ESP_ERR_NOT_FOUND)).Once();
+            Verify(Method(mockArduino, xTaskCreatePinnedToCore)).Never();
         }
     }
 }

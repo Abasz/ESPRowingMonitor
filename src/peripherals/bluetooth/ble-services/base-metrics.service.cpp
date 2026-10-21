@@ -11,7 +11,6 @@
 #include "./base-metrics.service.h"
 
 #include "../../../utils/enums.h"
-#include "../../../utils/macros.h"
 #include "../ble-metrics.model.h"
 #include "../ble.enums.h"
 #include "../callbacks/control-point.callbacks.h"
@@ -33,10 +32,6 @@ namespace
 
 BaseMetricsBleService::BaseMetricsBleService(ISettingsBleService &_settingsBleService, IEEPROMService &_eepromService) : controlPointCallbacks(_settingsBleService, _eepromService)
 {
-    broadcastTask = [](void *)
-    {
-        ASSERT_SETUP_FAILED(__CLASS_NAME__);
-    };
 }
 
 NimBLEService *BaseMetricsBleService::setup(NimBLEServer *const server, const BleServiceFlag bleServiceFlag)
@@ -79,7 +74,7 @@ void BaseMetricsBleService::broadcastBaseMetrics(const BleMetricsModel::BleMetri
     const auto coreStackSize = 2'528U;
 
     const auto result = xTaskCreatePinnedToCore(
-        BaseMetricsBleService::broadcastTask,
+        broadcastTask,
         "notifyClients",
         coreStackSize,
         &parameters,
@@ -97,8 +92,6 @@ const std::vector<unsigned short> &BaseMetricsBleService::getClientIds() const
 {
     return connectionManager.getClientIds();
 }
-
-void (*BaseMetricsBleService::broadcastTask)(void *);
 
 void BaseMetricsBleService::cscTask(void *parameters)
 {
