@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <atomic>
+#include <numbers>
 #include <utility>
 
 #include "ArduinoLog.h"
@@ -17,7 +18,7 @@
 void FlywheelService::setup([[maybe_unused]] const RowerProfile::MachineSettings machineSettings, [[maybe_unused]] const RowerProfile::SensorSignalSettings sensorSignalSettings)
 {
 #if ENABLE_RUNTIME_SETTINGS
-    angularDisplacementPerImpulse = (2 * PI) / machineSettings.impulsesPerRevolution;
+    angularDisplacementPerImpulse = (2 * std::numbers::pi_v<Configurations::precision>) / machineSettings.impulsesPerRevolution;
     rotationDebounceTimeMin = sensorSignalSettings.rotationDebounceTimeMin;
 #endif
 

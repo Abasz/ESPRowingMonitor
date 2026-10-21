@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <functional>
+#include <numbers>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
@@ -121,7 +122,7 @@ TEST_CASE("FlywheelService", "[rower]")
                 .rawImpulseCount = static_cast<unsigned long>(deltaTimes.size()),
                 .deltaTime = deltaTimes.back(),
                 .totalTime = std::ranges::fold_left(deltaTimes, 0UL, std::plus{}),
-                .totalAngularDisplacement = (2 * PI) / RowerProfile::Defaults::impulsesPerRevolution * static_cast<double>(deltaTimes.size()),
+                .totalAngularDisplacement = (2 * std::numbers::pi) / RowerProfile::Defaults::impulsesPerRevolution * static_cast<double>(deltaTimes.size()),
                 .cleanImpulseTime = std::ranges::fold_left(deltaTimes, 0UL, std::plus{}),
                 .rawImpulseTime = std::ranges::fold_left(deltaTimes, 0UL, std::plus{}),
             };

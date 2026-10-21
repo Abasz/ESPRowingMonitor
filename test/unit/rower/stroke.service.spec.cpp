@@ -1,6 +1,7 @@
 #include <cmath>
 #include <cstddef>
 #include <fstream>
+#include <numbers>
 #include <string>
 #include <vector>
 
@@ -11,8 +12,6 @@
 #include "catch2/matchers/catch_matchers_floating_point.hpp"
 #include "catch2/matchers/catch_matchers_range_equals.hpp"
 
-#include "../include/Arduino.h"
-
 #include "../../../src/rower/stroke.model.h"
 #include "../../../src/rower/stroke.service.h"
 #include "../../../src/utils/configuration.h"
@@ -22,7 +21,7 @@
 
 TEST_CASE("StrokeService")
 {
-    const auto angularDisplacementPerImpulse = (2 * PI) / 3;
+    const auto angularDisplacementPerImpulse = (2 * std::numbers::pi) / 3;
 
     std::ifstream deltaTimesStream("test/unit/rower/test-data/stroke.service.spec.deltaTimes.txt");
     REQUIRE(deltaTimesStream.good());
@@ -186,7 +185,7 @@ TEST_CASE("StrokeService")
                                 },
                                 RowerProfile::SensorSignalSettings{}, RowerProfile::DragFactorSettings{}, RowerProfile::StrokePhaseDetectionSettings{});
 
-            const auto angularDisplacementMachineSettings = (2 * PI) / impulsesPerRevolution;
+            const auto angularDisplacementMachineSettings = (2 * std::numbers::pi) / impulsesPerRevolution;
 
             for (const auto &deltaTime : deltaTimes)
             {

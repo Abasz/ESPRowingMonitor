@@ -27,8 +27,6 @@ inline constexpr int OUTPUT = 0x03;
 inline constexpr int INPUT_PULLUP = 0x05;
 inline constexpr int LOW = 0x00;
 inline constexpr int HIGH = 0x01;
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-use-std-numbers)
-#define PI 3.1415926535897932384626433832795
 #define LED_BUILTIN GPIO_NUM_2
 #define IRAM_ATTR
 

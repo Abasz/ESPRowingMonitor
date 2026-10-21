@@ -1,9 +1,8 @@
 #pragma once
 
 #include <algorithm>
+#include <numbers>
 #include <vector>
-
-#include "Arduino.h"
 
 #include "../utils/configuration.h"
 #include "../utils/enums.h"
@@ -30,7 +29,7 @@ class StrokeService final : public IStrokeService
 
     unsigned int rowingStoppedThresholdPeriod = RowerProfile::Defaults::rowingStoppedThresholdPeriod;
 
-    Configurations::precision angularDisplacementPerImpulse = (2 * PI) / machineSettings.impulsesPerRevolution;
+    Configurations::precision angularDisplacementPerImpulse = (2 * std::numbers::pi_v<Configurations::precision>) / machineSettings.impulsesPerRevolution;
     unsigned char absoluteMinimumRecoveryDeltaTimesSize = std::max(RowerProfile::Defaults::impulseDataArrayLength / 2 + 1, 3);
 
     // rower state

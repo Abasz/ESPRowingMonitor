@@ -1,10 +1,9 @@
 #pragma once
 
 #include <atomic>
+#include <numbers>
 
 #include "freertos/FreeRTOS.h"
-
-#include "Arduino.h"
 
 #include "../utils/configuration.h"
 #include "../utils/settings.model.h"
@@ -12,7 +11,7 @@
 
 class FlywheelService final : public IFlywheelService
 {
-    Configurations::precision angularDisplacementPerImpulse = (2 * PI) / RowerProfile::Defaults::impulsesPerRevolution;
+    Configurations::precision angularDisplacementPerImpulse = (2 * std::numbers::pi_v<Configurations::precision>) / RowerProfile::Defaults::impulsesPerRevolution;
 
     unsigned short rotationDebounceTimeMin = RowerProfile::Defaults::rotationDebounceTimeMin;
 
