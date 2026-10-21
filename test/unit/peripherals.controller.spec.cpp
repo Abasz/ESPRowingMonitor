@@ -214,6 +214,28 @@ TEST_CASE("PeripheralController", "[peripheral]")
                 Verify(Method(mockLedService, setColor).Using(LedColor::Red)).Once();
             }
 
+            SECTION("to blue when battery level is exactly 80")
+            {
+                const auto maxBlueBatteryLevel = 80;
+                PeripheralsController peripheralsController(mockBluetoothController.get(), mockSdCardService.get(), mockEEPROMService.get(), mockLedService.get());
+                When(Method(mockArduino, millis)).Return(blinkInterval);
+
+                peripheralsController.update(maxBlueBatteryLevel);
+
+                Verify(Method(mockLedService, setColor).Using(LedColor::Blue)).Once();
+            }
+
+            SECTION("to blue when battery level is exactly 30")
+            {
+                const auto minBlueBatteryLevel = 30;
+                PeripheralsController peripheralsController(mockBluetoothController.get(), mockSdCardService.get(), mockEEPROMService.get(), mockLedService.get());
+                When(Method(mockArduino, millis)).Return(blinkInterval);
+
+                peripheralsController.update(minBlueBatteryLevel);
+
+                Verify(Method(mockLedService, setColor).Using(LedColor::Blue)).Once();
+            }
+
             SECTION("to blue when battery level above 30 but below 80")
             {
                 const auto normalBatteryLevel = 55;

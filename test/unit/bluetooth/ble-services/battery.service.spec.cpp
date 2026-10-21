@@ -59,9 +59,11 @@ TEST_CASE("BatteryBleService", "[ble-service]")
     {
         batteryBleService.setup(&mockNimBLEServer.get());
         mockBatteryCharacteristic.ClearInvocationHistory();
-        const auto expectedBatteryLevel = 40U;
+        const unsigned char expectedBatteryLevel = 40U;
 
         batteryBleService.setBatteryLevel(expectedBatteryLevel);
+
+        Verify(OverloadedMethod(mockBatteryCharacteristic, setValue, void(const unsigned char)).Using(expectedBatteryLevel)).Once();
     }
 
     SECTION("broadcastBatteryLevel method should call notify")

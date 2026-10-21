@@ -161,6 +161,20 @@ TEST_CASE("BluetoothController", "[peripheral]")
             Verify(Method(mockBaseMetricsBleService, broadcastBaseMetrics)).Never();
         }
 
+        SECTION("wait another second after a repeated broadcast before notifying base metric again")
+        {
+            const std::vector<unsigned short> clientIds{0};
+
+            When(Method(mockArduino, millis)).Return(1'001, 1'500);
+            When(Method(mockBaseMetricsBleService, getClientIds)).AlwaysReturn(clientIds);
+            Fake(Method(mockBaseMetricsBleService, broadcastBaseMetrics));
+
+            bluetoothController.update();
+            bluetoothController.update();
+
+            Verify(Method(mockBaseMetricsBleService, broadcastBaseMetrics)).Once();
+        }
+
         SECTION("broadcast deltaTimes when last notification was send more than 1 seconds ago and MTU is above minimum, clear vector and reserve memory based on MTU")
         {
             const auto blinkInterval = Configurations::ledBlinkFrequency + 1U;
