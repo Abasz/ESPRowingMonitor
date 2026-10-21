@@ -2,6 +2,8 @@
 #include <initializer_list>
 
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/matchers/catch_matchers.hpp"
+#include "catch2/matchers/catch_matchers_floating_point.hpp"
 
 #include "../../../src/utils/series/ts-linear-series.h"
 #include "./regression.test-cases.spec.h"
@@ -19,7 +21,7 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
     SECTION("median method should correctly calculate Median")
     {
         const auto expectedMedian = -39.37665713543009;
-        REQUIRE(tsReg.median() == expectedMedian);
+        REQUIRE_THAT(tsReg.median(), Catch::Matchers::WithinRel(expectedMedian, 0.0000001));
     }
 
     SECTION("coefficientA method should assign the median to coefficientA")
@@ -60,7 +62,7 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
         tsRegAccessor.push(2.0, 200.0);
         tsRegAccessor.push(3.0, 300.0);
 
-        REQUIRE(tsRegAccessor.yAtSeriesBegin() == 100.0);
+        REQUIRE_THAT(tsRegAccessor.yAtSeriesBegin(), Catch::Matchers::WithinRel(100.0, 0.0000001));
     }
 
     SECTION("xAtSeriesBegin method should return first X value")
@@ -71,7 +73,7 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
         tsRegAccessor.push(2.0, 200.0);
         tsRegAccessor.push(3.0, 300.0);
 
-        REQUIRE(tsRegAccessor.xAtSeriesBegin() == 1.0);
+        REQUIRE_THAT(tsRegAccessor.xAtSeriesBegin(), Catch::Matchers::WithinRel(1.0, 0.0000001));
     }
 
     SECTION("xAtSeriesEnd method should return last X value")
@@ -82,7 +84,7 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
         tsRegAccessor.push(2.0, 200.0);
         tsRegAccessor.push(3.0, 300.0);
 
-        REQUIRE(tsRegAccessor.xAtSeriesEnd() == 3.0);
+        REQUIRE_THAT(tsRegAccessor.xAtSeriesEnd(), Catch::Matchers::WithinRel(3.0, 0.0000001));
     }
 
     SECTION("with edge cases")
@@ -118,15 +120,15 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
             tsRegRolling.push(3.0, 30.0);
 
             REQUIRE(tsRegRolling.size() == 3);
-            REQUIRE(tsRegRolling.xAtSeriesBegin() == 1.0);
-            REQUIRE(tsRegRolling.yAtSeriesBegin() == 10.0);
+            CHECK_THAT(tsRegRolling.xAtSeriesBegin(), Catch::Matchers::WithinRel(1.0, 0.0000001));
+            CHECK_THAT(tsRegRolling.yAtSeriesBegin(), Catch::Matchers::WithinRel(10.0, 0.0000001));
 
             tsRegRolling.push(4.0, 40.0);
 
             REQUIRE(tsRegRolling.size() == 3);
-            REQUIRE(tsRegRolling.xAtSeriesBegin() == 2.0);
-            REQUIRE(tsRegRolling.yAtSeriesBegin() == 20.0);
-            REQUIRE(tsRegRolling.xAtSeriesEnd() == 4.0);
+            CHECK_THAT(tsRegRolling.xAtSeriesBegin(), Catch::Matchers::WithinRel(2.0, 0.0000001));
+            CHECK_THAT(tsRegRolling.yAtSeriesBegin(), Catch::Matchers::WithinRel(20.0, 0.0000001));
+            CHECK_THAT(tsRegRolling.xAtSeriesEnd(), Catch::Matchers::WithinRel(4.0, 0.0000001));
         }
     }
 }

@@ -20,26 +20,26 @@ TEST_CASE("Ordinary Least Square Linear Regression", "[regression]")
     SECTION("slope method should correctly calculate the slope")
     {
         const auto slopeExpected = -0.0257004818;
-        CHECK_THAT(olsReg.slope(), Catch::Matchers::WithinRel(slopeExpected, 0.00001));
+        CHECK_THAT(olsReg.slope(), Catch::Matchers::WithinRel(slopeExpected, 0.0000001));
     }
 
     SECTION("goodnessOfFit method should correctly calculate the goodness of fit")
     {
         const auto goodnessOfFitExpected = 0.9961418613;
-        CHECK_THAT(olsReg.goodnessOfFit(), Catch::Matchers::WithinRel(goodnessOfFitExpected, 0.00001));
+        CHECK_THAT(olsReg.goodnessOfFit(), Catch::Matchers::WithinRel(goodnessOfFitExpected, 0.0000001));
     }
 
     SECTION("intercept method should correctly calculate the intercept")
     {
         const auto interceptExpected = 211'021.88;
-        CHECK_THAT(olsReg.intercept(), Catch::Matchers::WithinRel(interceptExpected, 0.00001));
+        CHECK_THAT(olsReg.intercept(), Catch::Matchers::WithinRel(interceptExpected, 0.0000001));
     }
 
     SECTION("yAtSeriesBegin method should return first Y value in rolling window")
     {
         // With maxSeriesLength=7 and 22 test cases, first Y is from 16th test case (index 15)
         const auto expectedFirstY = 41'641.0;
-        REQUIRE(olsReg.yAtSeriesBegin() == expectedFirstY);
+        REQUIRE_THAT(olsReg.yAtSeriesBegin(), Catch::Matchers::WithinRel(expectedFirstY, 0.0000001));
     }
 
     SECTION("size method should return number of data points")
@@ -99,12 +99,12 @@ TEST_CASE("Ordinary Least Square Linear Regression", "[regression]")
             olsRegRolling.push(3.0, 3.0);
 
             REQUIRE(olsRegRolling.size() == 3);
-            REQUIRE(olsRegRolling.yAtSeriesBegin() == 1.0);
+            CHECK_THAT(olsRegRolling.yAtSeriesBegin(), Catch::Matchers::WithinRel(1.0, 0.0000001));
 
             olsRegRolling.push(4.0, 4.0);
 
             REQUIRE(olsRegRolling.size() == 3);
-            REQUIRE(olsRegRolling.yAtSeriesBegin() == 2.0);
+            CHECK_THAT(olsRegRolling.yAtSeriesBegin(), Catch::Matchers::WithinRel(2.0, 0.0000001));
         }
     }
 }

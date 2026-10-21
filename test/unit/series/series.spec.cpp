@@ -7,90 +7,90 @@
 
 TEST_CASE("Series")
 {
-    SECTION("operator[] should return value at given index")
+    SECTION("operator[] should return the value at the given index")
     {
         Series series(5);
         series.push(1.5);
         series.push(2.5);
         series.push(3.5);
 
-        REQUIRE(series[0] == 1.5);
-        REQUIRE(series[1] == 2.5);
-        REQUIRE(series[2] == 3.5);
+        REQUIRE_THAT(series[0], Catch::Matchers::WithinRel(1.5, 0.0000001));
+        REQUIRE_THAT(series[1], Catch::Matchers::WithinRel(2.5, 0.0000001));
+        REQUIRE_THAT(series[2], Catch::Matchers::WithinRel(3.5, 0.0000001));
     }
 
-    SECTION("front method should return first element")
+    SECTION("front method should return the first element")
     {
         Series series(5);
         series.push(10.0);
         series.push(20.0);
         series.push(30.0);
 
-        REQUIRE(series.front() == 10.0);
+        REQUIRE_THAT(series.front(), Catch::Matchers::WithinRel(10.0, 0.0000001));
     }
 
-    SECTION("back method should return last element")
+    SECTION("back method should return the last element")
     {
         Series series(5);
         series.push(10.0);
         series.push(20.0);
         series.push(30.0);
 
-        REQUIRE(series.back() == 30.0);
+        REQUIRE_THAT(series.back(), Catch::Matchers::WithinRel(30.0, 0.0000001));
     }
 
-    SECTION("size method should return number of elements")
+    SECTION("size method should return the number of elements")
     {
         Series series(10);
 
-        REQUIRE(series.size() == 0);
+        CHECK(series.size() == 0);
 
         series.push(1.0);
-        REQUIRE(series.size() == 1);
+        CHECK(series.size() == 1);
 
         series.push(2.0);
         series.push(3.0);
-        REQUIRE(series.size() == 3);
+        CHECK(series.size() == 3);
     }
 
-    SECTION("average method")
+    SECTION("average method should")
     {
-        SECTION("should return 0 for empty series")
+        SECTION("return 0 for an empty series")
         {
             Series series(5);
             REQUIRE(series.average() == 0.0);
         }
 
-        SECTION("should return correct average for populated series")
+        SECTION("return the average of a populated series")
         {
             Series series(5);
             series.push(10.0);
             series.push(20.0);
             series.push(30.0);
 
-            CHECK_THAT(series.average(), Catch::Matchers::WithinRel(20.0, 0.00001));
+            CHECK_THAT(series.average(), Catch::Matchers::WithinRel(20.0, 0.0000001));
         }
     }
 
-    SECTION("median method")
+    SECTION("median method should")
     {
-        SECTION("should return 0 for empty series")
+        SECTION("return 0 for an empty series")
         {
             Series series(5);
             REQUIRE(series.median() == 0.0);
         }
 
-        SECTION("should return correct median for odd number of elements")
+        SECTION("return the middle element for an odd number of elements")
         {
             Series series(5);
             series.push(3.0);
             series.push(1.0);
             series.push(2.0);
 
-            REQUIRE(series.median() == 2.0);
+            REQUIRE_THAT(series.median(), Catch::Matchers::WithinRel(2.0, 0.0000001));
         }
 
-        SECTION("should return correct median for even number of elements")
+        SECTION("return the mean of the two middle elements for an even number of elements")
         {
             Series series(5);
             series.push(4.0);
@@ -98,26 +98,26 @@ TEST_CASE("Series")
             series.push(3.0);
             series.push(2.0);
 
-            CHECK_THAT(series.median(), Catch::Matchers::WithinRel(2.5, 0.00001));
+            CHECK_THAT(series.median(), Catch::Matchers::WithinRel(2.5, 0.0000001));
         }
     }
 
-    SECTION("sum method")
+    SECTION("sum method should")
     {
-        SECTION("should return 0 for empty series")
+        SECTION("return 0 for an empty series")
         {
             Series series(5);
             REQUIRE(series.sum() == 0.0);
         }
 
-        SECTION("should return correct sum for populated series")
+        SECTION("return the sum of a populated series")
         {
             Series series(5);
             series.push(10.0);
             series.push(20.0);
             series.push(30.0);
 
-            REQUIRE(series.sum() == 60.0);
+            REQUIRE_THAT(series.sum(), Catch::Matchers::WithinRel(60.0, 0.0000001));
         }
     }
 
@@ -130,14 +130,14 @@ TEST_CASE("Series")
 
         series.reset();
 
-        REQUIRE(series.size() == 0);
-        REQUIRE(series.sum() == 0.0);
-        REQUIRE(series.average() == 0.0);
+        CHECK(series.size() == 0);
+        CHECK(series.sum() == 0.0);
+        CHECK(series.average() == 0.0);
     }
 
-    SECTION("when maxSeriesLength is")
+    SECTION("when a maximum series length is given")
     {
-        SECTION("exceeded should roll window")
+        SECTION("roll the window once the length is exceeded")
         {
             const auto maxSeriesLength = 3;
             Series series(maxSeriesLength);
@@ -147,97 +147,97 @@ TEST_CASE("Series")
             series.push(3.0);
 
             REQUIRE(series.size() == 3);
-            REQUIRE(series.sum() == 6.0);
-            REQUIRE(series.front() == 1.0);
+            CHECK_THAT(series.sum(), Catch::Matchers::WithinRel(6.0, 0.0000001));
+            CHECK_THAT(series.front(), Catch::Matchers::WithinRel(1.0, 0.0000001));
 
             series.push(4.0);
 
             REQUIRE(series.size() == 3);
-            REQUIRE(series.sum() == 9.0);
-            REQUIRE(series.front() == 2.0);
-            REQUIRE(series.back() == 4.0);
+            CHECK_THAT(series.sum(), Catch::Matchers::WithinRel(9.0, 0.0000001));
+            CHECK_THAT(series.front(), Catch::Matchers::WithinRel(2.0, 0.0000001));
+            CHECK_THAT(series.back(), Catch::Matchers::WithinRel(4.0, 0.0000001));
 
             series.push(5.0);
 
             REQUIRE(series.size() == 3);
-            REQUIRE(series.sum() == 12.0);
-            REQUIRE(series.front() == 3.0);
-            REQUIRE(series.back() == 5.0);
+            CHECK_THAT(series.sum(), Catch::Matchers::WithinRel(12.0, 0.0000001));
+            CHECK_THAT(series.front(), Catch::Matchers::WithinRel(3.0, 0.0000001));
+            CHECK_THAT(series.back(), Catch::Matchers::WithinRel(5.0, 0.0000001));
         }
 
-        SECTION("provided should initialize with capacity of maxSeriesLength")
+        SECTION("start with a capacity of the maximum series length")
         {
             const auto maxSeriesLength = 10;
             Series series(maxSeriesLength);
             REQUIRE(series.capacity() == maxSeriesLength);
         }
+    }
 
-        SECTION("not provided")
+    SECTION("when no maximum series length is given")
+    {
+        const auto maxCapacity = 500U;
+        Series series(0, Configurations::defaultAllocationCapacity, maxCapacity);
+
+        SECTION("start with the default allocation capacity")
         {
-            const auto maxCapacity = 500U;
-            Series series(0, Configurations::defaultAllocationCapacity, maxCapacity);
+            REQUIRE(series.capacity() == Configurations::defaultAllocationCapacity);
+        }
 
-            SECTION("should initialize with capacity of Configurations::defaultAllocationCapacity")
+        SECTION("cap the maximum capacity at 1000")
+        {
+            const auto extremeHighMaxCapacity = 1'200;
+            Series seriesMaxCapacity(0, Configurations::defaultAllocationCapacity, extremeHighMaxCapacity);
+
+            for (auto i = 0U; i < 999; ++i)
             {
-                REQUIRE(series.capacity() == Configurations::defaultAllocationCapacity);
+                seriesMaxCapacity.push(0.1);
             }
 
-            SECTION("should cap maxCapacity at 1000")
+            REQUIRE(seriesMaxCapacity.capacity() == 1'000);
+        }
+
+        SECTION("grow up to the maximum allocation capacity when that is below 1000")
+        {
+            for (auto i = 0U; i < maxCapacity - 1; ++i)
             {
-                const auto extremeHighMaxCapacity = 1'200;
-                Series seriesMaxCapacity(0, Configurations::defaultAllocationCapacity, extremeHighMaxCapacity);
+                series.push(0.1);
+            }
+            REQUIRE(series.capacity() == maxCapacity);
+        }
 
-                for (auto i = 0U; i < 999; ++i)
-                {
-                    seriesMaxCapacity.push(0.1);
-                }
+        SECTION("double the capacity while that stays below the maximum capacity")
+        {
+            const auto initialCapacity = static_cast<unsigned int>(series.capacity());
+            for (auto i = 0U; i < initialCapacity + 1; ++i)
+            {
+                series.push(0.1);
+            }
+            REQUIRE(series.capacity() == initialCapacity * 2UL);
+        }
 
-                REQUIRE(seriesMaxCapacity.capacity() == 1'000);
+        SECTION("grow to the maximum capacity when doubling would exceed it")
+        {
+            unsigned int capacityStep = Configurations::defaultAllocationCapacity;
+
+            while (capacityStep <= maxCapacity / 2)
+            {
+                capacityStep *= 2;
             }
 
-            SECTION("should set maxCapacity to maxAllocationCapacity when that is below 1000")
+            for (auto i = 0U; i < capacityStep + 1; ++i)
             {
-                for (auto i = 0U; i < maxCapacity - 1; ++i)
-                {
-                    series.push(0.1);
-                }
-                REQUIRE(series.capacity() == maxCapacity);
+                series.push(0.1);
             }
+            REQUIRE(series.capacity() == maxCapacity);
+        }
 
-            SECTION("should use default allocator (i.e. double) when new capacity would be below maxCapacity")
+        SECTION("grow the capacity by 10 beyond the maximum capacity")
+        {
+            for (auto i = 0U; i < maxCapacity + 1; ++i)
             {
-                const auto initialCapacity = static_cast<unsigned int>(series.capacity());
-                for (auto i = 0U; i < initialCapacity + 1; ++i)
-                {
-                    series.push(0.1);
-                }
-                REQUIRE(series.capacity() == initialCapacity * 2UL);
+                series.push(0.1);
             }
-
-            SECTION("should set new capacity to maxCapacity when default allocation would yield higher capacity than maxCapacity")
-            {
-                unsigned int capacityStep = Configurations::defaultAllocationCapacity;
-
-                while (capacityStep <= maxCapacity / 2)
-                {
-                    capacityStep *= 2;
-                }
-
-                for (auto i = 0U; i < capacityStep + 1; ++i)
-                {
-                    series.push(0.1);
-                }
-                REQUIRE(series.capacity() == maxCapacity);
-            }
-
-            SECTION("should increase capacity by 10 when required new capacity exceeds maxCapacity")
-            {
-                for (auto i = 0U; i < maxCapacity + 1; ++i)
-                {
-                    series.push(0.1);
-                }
-                REQUIRE(series.capacity() == maxCapacity + 10);
-            }
+            REQUIRE(series.capacity() == maxCapacity + 10);
         }
     }
 }

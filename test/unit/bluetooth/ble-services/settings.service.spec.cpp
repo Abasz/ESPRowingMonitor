@@ -8,6 +8,8 @@
 #include <utility>
 
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/matchers/catch_matchers.hpp"
+#include "catch2/matchers/catch_matchers_floating_point.hpp"
 #include "fakeit.hpp"
 
 #include "../../include/ArduinoLog.h"
@@ -233,10 +235,10 @@ TEST_CASE("SettingsBleService", "[ble-service]")
 
                 settingsBleService.broadcastSettings();
 
-                REQUIRE(flywheelInertiaZero == RowerProfile::Defaults::flywheelInertia);
-                REQUIRE(concept2MagicNumberZero == RowerProfile::Defaults::concept2MagicNumber);
-                REQUIRE(impulsesPerRevolutionZero == RowerProfile::Defaults::impulsesPerRevolution);
-                REQUIRE(sprocketRadiusZero == RowerProfile::Defaults::sprocketRadius);
+                CHECK_THAT(flywheelInertiaZero, Catch::Matchers::WithinRel(RowerProfile::Defaults::flywheelInertia, 0.000001F));
+                CHECK_THAT(concept2MagicNumberZero, Catch::Matchers::WithinRel(RowerProfile::Defaults::concept2MagicNumber, 0.000001F));
+                CHECK(impulsesPerRevolutionZero == RowerProfile::Defaults::impulsesPerRevolution);
+                CHECK_THAT(sprocketRadiusZero, Catch::Matchers::WithinRel(RowerProfile::Defaults::sprocketRadius, 0.000001F));
             }
 
             SECTION("and split SensorSignalSettings correctly into bytes")
@@ -279,11 +281,11 @@ TEST_CASE("SettingsBleService", "[ble-service]")
 
                 settingsBleService.broadcastSettings();
 
-                REQUIRE(goodnessOfFitThreshold == expectedGoodnessOfFitThreshold);
-                REQUIRE(maxDragFactorRecoveryPeriod == RowerProfile::Defaults::maxDragFactorRecoveryPeriod);
-                REQUIRE(lowerDragFactorThreshold == RowerProfile::Defaults::lowerDragFactorThreshold);
-                REQUIRE(upperDragFactorThreshold == RowerProfile::Defaults::upperDragFactorThreshold);
-                REQUIRE(dragCoefficientsArrayLength == RowerProfile::Defaults::dragCoefficientsArrayLength);
+                CHECK_THAT(goodnessOfFitThreshold, Catch::Matchers::WithinRel(expectedGoodnessOfFitThreshold, 0.000001F));
+                CHECK(maxDragFactorRecoveryPeriod == RowerProfile::Defaults::maxDragFactorRecoveryPeriod);
+                CHECK_THAT(lowerDragFactorThreshold, Catch::Matchers::WithinRel(RowerProfile::Defaults::lowerDragFactorThreshold, 0.000001F));
+                CHECK_THAT(upperDragFactorThreshold, Catch::Matchers::WithinRel(RowerProfile::Defaults::upperDragFactorThreshold, 0.000001F));
+                CHECK(dragCoefficientsArrayLength == RowerProfile::Defaults::dragCoefficientsArrayLength);
             }
 
             SECTION("and calculate correct setting binary value")
@@ -440,13 +442,13 @@ TEST_CASE("SettingsBleService", "[ble-service]")
 
                 settingsBleService.broadcastStrokeDetectionSettings();
 
-                REQUIRE(strokeDetectionType == RowerProfile::Defaults::strokeDetectionType);
-                REQUIRE(impulseDataArrayLength == RowerProfile::Defaults::impulseDataArrayLength);
-                REQUIRE(minimumPoweredTorqueZero == RowerProfile::Defaults::minimumPoweredTorque);
-                REQUIRE(minimumDragTorqueZero == RowerProfile::Defaults::minimumDragTorque);
-                REQUIRE(minimumRecoverySlopeZero == RowerProfile::Defaults::minimumRecoverySlope);
-                REQUIRE(minimumRecoveryTime == RowerProfile::Defaults::minimumRecoveryTime / ISettingsBleService::minimumStrokeTimesScale);
-                REQUIRE(minimumDriveTime == RowerProfile::Defaults::minimumDriveTime / ISettingsBleService::minimumStrokeTimesScale);
+                CHECK(strokeDetectionType == RowerProfile::Defaults::strokeDetectionType);
+                CHECK(impulseDataArrayLength == RowerProfile::Defaults::impulseDataArrayLength);
+                CHECK(minimumPoweredTorqueZero == RowerProfile::Defaults::minimumPoweredTorque);
+                CHECK_THAT(minimumDragTorqueZero, Catch::Matchers::WithinRel(RowerProfile::Defaults::minimumDragTorque, 0.000001F));
+                CHECK_THAT(minimumRecoverySlopeZero, Catch::Matchers::WithinRel(RowerProfile::Defaults::minimumRecoverySlope, 0.000001F));
+                CHECK(minimumRecoveryTime == RowerProfile::Defaults::minimumRecoveryTime / ISettingsBleService::minimumStrokeTimesScale);
+                CHECK(minimumDriveTime == RowerProfile::Defaults::minimumDriveTime / ISettingsBleService::minimumStrokeTimesScale);
                 REQUIRE(driveHandleForcesMaxCapacity == RowerProfile::Defaults::driveHandleForcesMaxCapacity);
             }
         }

@@ -217,11 +217,11 @@ TEST_CASE("StrokeService")
     {
         CHECK(RowerProfile::Defaults::impulsesPerRevolution == 3);
         CHECK(RowerProfile::Defaults::impulseDataArrayLength == 7);
-        CHECK(RowerProfile::Defaults::flywheelInertia == 0.073F);
+        CHECK_THAT(RowerProfile::Defaults::flywheelInertia, Catch::Matchers::WithinRel(0.073F, 0.000001F));
         CHECK(RowerProfile::Defaults::dragCoefficientsArrayLength == 1);
-        CHECK(RowerProfile::Defaults::goodnessOfFitThreshold == 0.97F);
+        CHECK_THAT(RowerProfile::Defaults::goodnessOfFitThreshold, Catch::Matchers::WithinRel(0.97F, 0.000001F));
         CHECK(RowerProfile::Defaults::rotationDebounceTimeMin == 7'000);
-        CHECK(RowerProfile::Defaults::sprocketRadius == 1.5F / 100);
+        CHECK_THAT(RowerProfile::Defaults::sprocketRadius, Catch::Matchers::WithinRel(1.5F / 100, 0.000001F));
         CHECK(RowerProfile::Defaults::minimumDriveTime == 400'000);
         CHECK(RowerProfile::Defaults::minimumRecoveryTime == 800'000);
     }

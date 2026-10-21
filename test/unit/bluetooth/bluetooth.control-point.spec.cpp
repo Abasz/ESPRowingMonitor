@@ -10,6 +10,8 @@
 #include <utility>
 
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/matchers/catch_matchers.hpp"
+#include "catch2/matchers/catch_matchers_floating_point.hpp"
 #include "fakeit.hpp"
 
 #include "../include/Arduino.h"
@@ -740,10 +742,10 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
             {
                 Verify(Method(mockEEPROMService, setMachineSettings).Matching([&expectedFlywheelInertia, &expectedMagicNumber, &expectedSprocketRadius](const RowerProfile::MachineSettings newSettings)
                                                                               {
-                        REQUIRE(newSettings.flywheelInertia == expectedFlywheelInertia);
-                        REQUIRE(newSettings.concept2MagicNumber == expectedMagicNumber);
+                        REQUIRE_THAT(newSettings.flywheelInertia, Catch::Matchers::WithinRel(expectedFlywheelInertia, 0.000001F));
+                        REQUIRE_THAT(newSettings.concept2MagicNumber, Catch::Matchers::WithinRel(expectedMagicNumber, 0.000001F));
                         REQUIRE(newSettings.impulsesPerRevolution == expectedImpulsesPerRevolution);
-                        REQUIRE(newSettings.sprocketRadius == expectedSprocketRadius);
+                        REQUIRE_THAT(newSettings.sprocketRadius, Catch::Matchers::WithinRel(expectedSprocketRadius, 0.000001F));
 
                         return true; }))
                     .Once();

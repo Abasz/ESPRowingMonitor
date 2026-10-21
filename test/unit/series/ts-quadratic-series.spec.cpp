@@ -2,6 +2,8 @@
 #include <initializer_list>
 
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/matchers/catch_matchers.hpp"
+#include "catch2/matchers/catch_matchers_floating_point.hpp"
 
 #include "../../../src/utils/series/ts-quadratic-series.h"
 #include "./regression.test-cases.spec.h"
@@ -17,13 +19,13 @@ TEST_CASE("Theil Sen Quadratic Regression", "[regression]")
 
     SECTION("firstDerivativeAtPosition should return correct values")
     {
-        CHECK(tsQuad.firstDerivativeAtPosition(0) == 51.21269541835392);
-        CHECK(tsQuad.firstDerivativeAtPosition(1) == 52.632672200105446);
-        CHECK(tsQuad.firstDerivativeAtPosition(2) == 54.01497821210333);
-        CHECK(tsQuad.firstDerivativeAtPosition(3) == 55.36640827543397);
-        CHECK(tsQuad.firstDerivativeAtPosition(4) == 56.68125896514397);
-        CHECK(tsQuad.firstDerivativeAtPosition(5) == 57.96579700741671);
-        CHECK(tsQuad.firstDerivativeAtPosition(6) == 59.2248456690337);
+        CHECK_THAT(tsQuad.firstDerivativeAtPosition(0), Catch::Matchers::WithinRel(51.21269541835392, 0.0000001));
+        CHECK_THAT(tsQuad.firstDerivativeAtPosition(1), Catch::Matchers::WithinRel(52.632672200105446, 0.0000001));
+        CHECK_THAT(tsQuad.firstDerivativeAtPosition(2), Catch::Matchers::WithinRel(54.01497821210333, 0.0000001));
+        CHECK_THAT(tsQuad.firstDerivativeAtPosition(3), Catch::Matchers::WithinRel(55.36640827543397, 0.0000001));
+        CHECK_THAT(tsQuad.firstDerivativeAtPosition(4), Catch::Matchers::WithinRel(56.68125896514397, 0.0000001));
+        CHECK_THAT(tsQuad.firstDerivativeAtPosition(5), Catch::Matchers::WithinRel(57.96579700741671, 0.0000001));
+        CHECK_THAT(tsQuad.firstDerivativeAtPosition(6), Catch::Matchers::WithinRel(59.2248456690337, 0.0000001));
         CHECK(tsQuad.firstDerivativeAtPosition(7) == 0);
         CHECK(tsQuad.firstDerivativeAtPosition(8) == 0);
     }
@@ -31,13 +33,13 @@ TEST_CASE("Theil Sen Quadratic Regression", "[regression]")
     SECTION("secondDerivativeAtPosition should return correct values")
     {
         const auto secondDerExpected = 35.20632687257407;
-        CHECK(tsQuad.secondDerivativeAtPosition(0) == secondDerExpected);
-        CHECK(tsQuad.secondDerivativeAtPosition(1) == secondDerExpected);
-        CHECK(tsQuad.secondDerivativeAtPosition(2) == secondDerExpected);
-        CHECK(tsQuad.secondDerivativeAtPosition(3) == secondDerExpected);
-        CHECK(tsQuad.secondDerivativeAtPosition(4) == secondDerExpected);
-        CHECK(tsQuad.secondDerivativeAtPosition(5) == secondDerExpected);
-        CHECK(tsQuad.secondDerivativeAtPosition(6) == secondDerExpected);
+        CHECK_THAT(tsQuad.secondDerivativeAtPosition(0), Catch::Matchers::WithinRel(secondDerExpected, 0.0000001));
+        CHECK_THAT(tsQuad.secondDerivativeAtPosition(1), Catch::Matchers::WithinRel(secondDerExpected, 0.0000001));
+        CHECK_THAT(tsQuad.secondDerivativeAtPosition(2), Catch::Matchers::WithinRel(secondDerExpected, 0.0000001));
+        CHECK_THAT(tsQuad.secondDerivativeAtPosition(3), Catch::Matchers::WithinRel(secondDerExpected, 0.0000001));
+        CHECK_THAT(tsQuad.secondDerivativeAtPosition(4), Catch::Matchers::WithinRel(secondDerExpected, 0.0000001));
+        CHECK_THAT(tsQuad.secondDerivativeAtPosition(5), Catch::Matchers::WithinRel(secondDerExpected, 0.0000001));
+        CHECK_THAT(tsQuad.secondDerivativeAtPosition(6), Catch::Matchers::WithinRel(secondDerExpected, 0.0000001));
         CHECK(tsQuad.secondDerivativeAtPosition(7) == 0);
         CHECK(tsQuad.secondDerivativeAtPosition(8) == 0);
     }
