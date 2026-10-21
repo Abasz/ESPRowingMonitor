@@ -1,6 +1,5 @@
 // IWYU pragma: no_include <string>
 #include <functional>
-#include <utility>
 
 #include "catch2/catch_test_macros.hpp"
 #include "fakeit.hpp"
@@ -66,15 +65,11 @@ TEST_CASE("LedService", "[peripheral]")
             REQUIRE(format.num_components == 3);
             REQUIRE(format.w_pos == 3);
 
-            // Verify exact positions match the configuration
-            const auto orderValue = std::to_underlying(Configurations::ledColorChannelOrder);
-            const unsigned char expectedRPos = (orderValue >> 6U) & 0x3U;
-            const unsigned char expectedGPos = (orderValue >> 3U) & 0x3U;
-            const unsigned char expectedBPos = orderValue & 0x3U;
+            static_assert(Configurations::ledColorChannelOrder == EOrder::RGB, "The expected positions below are for the RGB channel order");
 
-            REQUIRE(format.r_pos == expectedRPos);
-            REQUIRE(format.g_pos == expectedGPos);
-            REQUIRE(format.b_pos == expectedBPos);
+            REQUIRE(format.r_pos == 0);
+            REQUIRE(format.g_pos == 1);
+            REQUIRE(format.b_pos == 2);
         }
     }
 

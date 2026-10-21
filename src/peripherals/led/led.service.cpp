@@ -101,13 +101,11 @@ void LedService::clear()
     }
 }
 
-// Map FastLED EOrder to led_strip color format
-// The octal digits represent positions: hundreds=R, tens=G, ones=B
+// EOrder octal digits hold the wire position of each channel: hundreds=R, tens=G, ones=B
 constexpr led_color_component_format_t LedService::getColorFormat()
 {
     constexpr auto order = std::to_underlying(Configurations::ledColorChannelOrder);
 
-    // Extract positions from EOrder octal encoding
     constexpr unsigned char rPos = (order >> 6U) & 0x3U;
     constexpr unsigned char gPos = (order >> 3U) & 0x3U;
     constexpr unsigned char bPos = order & 0x3U;

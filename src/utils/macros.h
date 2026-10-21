@@ -156,11 +156,21 @@ consteval std::string_view getHardwareRevision()
 #endif
 
 #if !defined(LED_PIN)
-    #if defined(LED_BUILTIN)
+    // RGB_BUILTIN is a virtual rgbLedWrite() pin offset by SOC_GPIO_PIN_COUNT on most boards and the GPIO itself on a few, so derive the GPIO from it
+    #if defined(RGB_BUILTIN)
+        #define LED_PIN ((RGB_BUILTIN) >= SOC_GPIO_PIN_COUNT ? (RGB_BUILTIN) - SOC_GPIO_PIN_COUNT : (RGB_BUILTIN))
+        #if !defined(IS_RGB)
+            #define IS_RGB true
+        #endif
+    #elif defined(LED_BUILTIN)
         #define LED_PIN LED_BUILTIN
     #else
         #define LED_PIN GPIO_NUM_NC
     #endif
+#endif
+
+#if !defined(IS_RGB)
+    #define IS_RGB false
 #endif
 
 #if !defined(RGB_LED_COLOR_CHANNEL_ORDER)

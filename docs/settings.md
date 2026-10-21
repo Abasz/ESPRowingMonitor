@@ -97,7 +97,7 @@ It is possible to set the TX power of the BLE. The higher the TX power the longe
 
 #### LED_PIN
 
-If a LED is added and its not on the default LED pin, the board default pin can be overwritten. If not provided `LED_BUILTIN` is used if available, if not LED related features are disabled.
+If a LED is added and its not on the default LED pin, the board default pin can be overwritten. If not provided, the GPIO of the board's built-in RGB LED (`RGB_BUILTIN`) is used if available, then `LED_BUILTIN`; if neither exists LED related features are disabled.
 
 #### LED_BLINK_FREQUENCY
 
@@ -105,7 +105,7 @@ If LED related features are enabled, this sets the blinking frequency in case of
 
 #### IS_RGB
 
-It is possible to indicate battery charge via a connected RGB LED (actually some boards such as the FireBeetle 2 supports this by default via on-board RGB LED). Setting this to `true` enables these RGB related features. Default is false.
+It is possible to indicate battery charge via a connected RGB LED (actually some boards such as the FireBeetle 2 supports this by default via on-board RGB LED). Setting this to `true` enables these RGB related features. Default is true when `LED_PIN` is not set and the board's built-in RGB LED is used, false otherwise.
 
 #### RGB_LED_COLOR_CHANNEL_ORDER
 
