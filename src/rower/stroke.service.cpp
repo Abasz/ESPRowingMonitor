@@ -273,7 +273,7 @@ void StrokeService::recoveryEnd()
     }
 }
 
-RowingDataModels::RowingMetrics StrokeService::getData()
+RowingDataModels::RowingMetrics StrokeService::getData() const
 {
     return RowingDataModels::RowingMetrics{
         .distance = distance,

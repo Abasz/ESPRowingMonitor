@@ -11,6 +11,6 @@ protected:
 public:
     virtual void setup(RowerProfile::MachineSettings newMachineSettings, RowerProfile::SensorSignalSettings newSensorSignalSettings) = 0;
     [[nodiscard]] virtual bool hasDataChanged() const = 0;
-    virtual RowingDataModels::FlywheelData getData() = 0;
+    [[nodiscard]] virtual RowingDataModels::FlywheelData getData() = 0;
     virtual void processRotation(unsigned long now) = 0;
 };

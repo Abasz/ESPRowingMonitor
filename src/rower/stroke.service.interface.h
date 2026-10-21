@@ -12,7 +12,7 @@ public:
 #if ENABLE_RUNTIME_SETTINGS
     virtual void setup(RowerProfile::MachineSettings newMachineSettings, RowerProfile::SensorSignalSettings newSensorSignalSettings, RowerProfile::DragFactorSettings newDragFactorSettings, RowerProfile::StrokePhaseDetectionSettings newStrokeDetectionSettings) = 0;
 #endif
-    virtual RowingDataModels::RowingMetrics getData() = 0;
+    [[nodiscard]] virtual RowingDataModels::RowingMetrics getData() const = 0;
     virtual void processData(RowingDataModels::FlywheelData data) = 0;
     virtual void processFilterBuffer() = 0;
 };

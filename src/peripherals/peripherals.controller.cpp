@@ -78,7 +78,7 @@ void PeripheralsController::begin()
     bluetoothController.setup();
 }
 
-bool PeripheralsController::isAnyDeviceConnected()
+bool PeripheralsController::isAnyDeviceConnected() const
 {
     return bluetoothController.isAnyDeviceConnected();
 }

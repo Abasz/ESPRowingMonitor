@@ -134,7 +134,7 @@ void BluetoothController::update()
     }
 }
 
-bool BluetoothController::isAnyDeviceConnected()
+bool BluetoothController::isAnyDeviceConnected() const
 {
     return connectionManagerCallbacks.getConnectionCount() > 0;
 }

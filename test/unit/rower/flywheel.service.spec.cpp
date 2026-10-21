@@ -155,7 +155,7 @@ TEST_CASE("FlywheelService", "[rower]")
 
             REQUIRE(flywheelService.hasDataChanged());
 
-            flywheelService.getData();
+            static_cast<void>(flywheelService.getData());
 
             REQUIRE(flywheelService.hasDataChanged() == false);
         }
@@ -263,7 +263,7 @@ TEST_CASE("FlywheelService", "[rower]")
         {
             FlywheelService flywheelService;
 
-            flywheelService.getData();
+            static_cast<void>(flywheelService.getData());
 
             Verify(Method(mockArduino, vPortEnterCriticalSafe) + Method(mockArduino, vPortExitCriticalSafe)).Once();
             REQUIRE(enteredLocks.size() == 1);
@@ -275,7 +275,7 @@ TEST_CASE("FlywheelService", "[rower]")
             FlywheelService flywheelService;
 
             flywheelService.processRotation(RowerProfile::Defaults::rotationDebounceTimeMin + 1000);
-            flywheelService.getData();
+            static_cast<void>(flywheelService.getData());
 
             REQUIRE(enteredLocks.size() == 2);
             REQUIRE(enteredLocks.front() == enteredLocks.back());

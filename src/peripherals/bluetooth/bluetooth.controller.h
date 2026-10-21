@@ -56,5 +56,5 @@ public:
     void notifyNewDeltaTime(unsigned long deltaTime) override;
     void notifyNewMetrics(const RowingDataModels::RowingMetrics &data) override;
 
-    bool isAnyDeviceConnected() override;
+    [[nodiscard]] bool isAnyDeviceConnected() const override;
 };

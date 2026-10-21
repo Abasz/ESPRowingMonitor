@@ -30,6 +30,6 @@ class FlywheelService final : public IFlywheelService
 public:
     void setup(RowerProfile::MachineSettings newMachineSettings, RowerProfile::SensorSignalSettings newSensorSignalSettings) override;
     [[nodiscard]] bool hasDataChanged() const override;
-    RowingDataModels::FlywheelData getData() override;
+    [[nodiscard]] RowingDataModels::FlywheelData getData() override;
     void processRotation(unsigned long now) override;
 };

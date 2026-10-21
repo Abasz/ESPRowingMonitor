@@ -36,5 +36,5 @@ public:
     void notifyBattery(unsigned char batteryLevel) override;
     void updateData(const RowingDataModels::RowingMetrics &data) override;
     void updateDeltaTime(unsigned long deltaTime) override;
-    bool isAnyDeviceConnected() override;
+    [[nodiscard]] bool isAnyDeviceConnected() const override;
 };

@@ -19,5 +19,5 @@ public:
     virtual void notifyNewDeltaTime(unsigned long deltaTime) = 0;
     virtual void notifyNewMetrics(const RowingDataModels::RowingMetrics &data) = 0;
 
-    virtual bool isAnyDeviceConnected() = 0;
+    [[nodiscard]] virtual bool isAnyDeviceConnected() const = 0;
 };

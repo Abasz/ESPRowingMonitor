@@ -116,7 +116,7 @@ public:
     void setup(RowerProfile::MachineSettings newMachineSettings, RowerProfile::SensorSignalSettings newSensorSignalSettings, RowerProfile::DragFactorSettings newDragFactorSettings, RowerProfile::StrokePhaseDetectionSettings newStrokeDetectionSettings) override;
 #endif
 
-    RowingDataModels::RowingMetrics getData() override;
+    [[nodiscard]] RowingDataModels::RowingMetrics getData() const override;
     void processData(RowingDataModels::FlywheelData data) override;
     void processFilterBuffer() override;
 };
