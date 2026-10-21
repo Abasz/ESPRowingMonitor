@@ -423,8 +423,8 @@ void EEPROMService::initializeBaseSettings()
     logLevel = ArduinoLogLevel{preferences.getUChar(logLevelAddress, std::to_underlying(Configurations::defaultLogLevel))};
     bleServiceFlag = BleServiceFlag{preferences.getUChar(bleServiceFlagAddress, std::to_underlying(Configurations::defaultBleServiceFlag))};
 
-    Log.verboseln("%s: %d", logLevelAddress, logLevel);
-    Log.verboseln("%s: %d", bleServiceFlagAddress, bleServiceFlag);
+    Log.verboseln("%s: %d", logLevelAddress, std::to_underlying(logLevel));
+    Log.verboseln("%s: %d", bleServiceFlagAddress, std::to_underlying(bleServiceFlag));
 }
 
 void EEPROMService::initializeMachineSettings()
@@ -596,7 +596,7 @@ void EEPROMService::initializeStrokePhaseDetectionSettings()
     impulseDataArrayLength = preferences.getUChar(impulseDataArrayLengthAddress, RowerProfile::Defaults::impulseDataArrayLength);
     driveHandleForcesMaxCapacity = preferences.getUChar(driveHandleForcesMaxCapacityAddress, RowerProfile::Defaults::driveHandleForcesMaxCapacity);
 
-    Log.verboseln("%s: %d", strokeDetectionTypeAddress, strokeDetectionType);
+    Log.verboseln("%s: %d", strokeDetectionTypeAddress, std::to_underlying(strokeDetectionType));
     Log.verboseln("%s: %F", minimumPoweredTorqueAddress, minimumPoweredTorque);
     Log.verboseln("%s: %F", minimumDragTorqueAddress, minimumDragTorque);
     Log.verboseln("%s: %F", minimumRecoverySlopeAddress, minimumRecoverySlope);
