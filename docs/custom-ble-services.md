@@ -2,9 +2,11 @@
 
 In addition to the standard profiles, three custom BLE services are available that provide additional data for clients that implement them, for example the official [WebGUI](https://abasz.github.io/ESPRowingMonitor-WebGUI/).
 
-1. Extended Metrics Service (UUID: a72a5762-803b-421d-a759-f0314153da97)
-2. Settings Service (UUID: 56892de1-7068-4b5a-acaa-473d97b02206)
-3. Over-the-air update Service (UUID: ed249319-32c3-4e9f-83d7-7bb5aa5d5d4b)
+| Service | UUID |
+| --- | --- |
+| Extended Metrics | `a72a5762-803b-421d-a759-f0314153da97` |
+| Settings | `56892de1-7068-4b5a-acaa-473d97b02206` |
+| Over-the-Air update | `ed249319-32c3-4e9f-83d7-7bb5aa5d5d4b` |
 
 ## Extended Metrics Service
 
@@ -75,7 +77,7 @@ Currently the Notify/Read includes the following data:
 
 Byte 0 includes the logging and other general settings with a bit mask detailed below:
 
-_Delta Time logging_ - whether to broadcast the measured delta times
+_Delta Time logging_ (bits 0-1): whether to broadcast the measured delta times
 
 ```cpp
 DeltaTimeLoggingNotSupported = (0x00 << 0U);
@@ -83,7 +85,7 @@ DeltaTimeLoggingDisabled = (0x01 << 0U);
 DeltaTimeLoggingEnabled = (0x02 << 0U);
 ```
 
-_SD Card logging_ - whether logging to SD Card is enabled or not
+_SD Card logging_ (bits 2-3): whether logging to SD Card is enabled or not
 
 ```cpp
 LogToSdCardNotSupported = (0x00 << 2U);
@@ -91,7 +93,7 @@ LogToSdCardDisabled = (0x01 << 2U);
 LogToSdCardEnabled = (0x02 << 2U);
 ```
 
-_Log level setting_ - current log level for the monitor
+_Log level_ (bits 4-6): current log level for the monitor
 
 ```cpp
 LogLevelSilent = (0x00 << 4U);
@@ -103,34 +105,28 @@ LogLevelTrace = (0x05 << 4U);
 LogLevelVerbose = (0x06 << 4U);
 ```
 
-_Runtime settings_ - whether runtime setting is enabled
+_Runtime settings_ (bit 7): whether runtime setting is enabled
 
 ```cpp
 RuntimeSettingsDisabled = (0x00 << 7U);
 RuntimeSettingsEnabled = (0x01 << 7U);
 ```
 
-Bytes 1-4 are the [Flywheel Inertia](./settings.md#flywheel-inertia) as a positive float represented in unsigned chars (e.g. [0, 0, 128, 63] is 1.000). Response will be InvalidOperations if the value is out of bounds.
+The remaining bytes report the [machine](./settings.md#machine-settings), [sensor signal](./settings.md#sensor-signal-filter-settings) and [drag factor](./settings.md#drag-factor-filter-settings) settings:
 
-Byte 5 (unsigned char) is the [Magic Constant](./settings.md#concept_2_magic_number) with a resolution (scale) of 35 (i.e. value of 98 translates to 2.8)
-
-Byte 6 (unsigned char) is the [Impulses per Revolution](./settings.md#impulses_per_revolution)
-
-Bytes 7-8 (unsigned short) is the [Sprocket Radius](./settings.md#sprocket_radius) in centimeter with a resolution (scale) of 1,000 (i.e. value of 3,200 translates to 3.2)
-
-Byte 9 (unsigned char) is the [Sensor Debounce Time](./settings.md#rotation_debounce_time_min) in milliseconds (between 1 and 65 milliseconds, with the lower limit also depending on the [Max Drag Factor Recovery Period](./settings.md#max_drag_factor_recovery_period)).
-
-Byte 10 (unsigned char) is the [Rowing Stopped Threshold](./settings.md#rowing_stopped_threshold_period) in seconds (minimum value is 4 seconds).
-
-Byte 11 (unsigned char) is the [Goodness of Fit Threshold](./settings.md#goodness_of_fit_threshold) for drag factor calculation with a resolution (scale) by 255 (i.e. value of 246 translates to ~0.96).
-
-Byte 12 (unsigned char) is the [Max Drag Factor Recovery Period](./settings.md#max_drag_factor_recovery_period) in seconds.
-
-Bytes 13-14 (unsigned short) is the [Lower Drag Factor Threshold](./settings.md#lower_drag_factor_threshold).
-
-Bytes 15-16 (unsigned short) is the [Upper Drag Factor Threshold](./settings.md#upper_drag_factor_threshold).
-
-Byte 17 (unsigned char) is the [Drag Coefficients Array Length](./settings.md#drag_coefficients_array_length).
+| Byte(s) | Type | Setting | Encoding |
+| --- | --- | --- | --- |
+| 1-4 | `float32` | `FLYWHEEL_INERTIA` | positive value in kg·m² (e.g. `[0, 0, 128, 63]` = 1.0), out-of-bounds values are answered with `InvalidOperations` |
+| 5 | `uint8` | `CONCEPT_2_MAGIC_NUMBER` | value × 35 (98 = 2.8) |
+| 6 | `uint8` | `IMPULSES_PER_REVOLUTION` | as is |
+| 7-8 | `uint16` | `SPROCKET_RADIUS` | cm × 1,000 (3,200 = 3.2 cm) |
+| 9 | `uint8` | `ROTATION_DEBOUNCE_TIME_MIN` | ms (1-65, the lower limit also depends on `MAX_DRAG_FACTOR_RECOVERY_PERIOD`) |
+| 10 | `uint8` | `ROWING_STOPPED_THRESHOLD_PERIOD` | s (minimum 4) |
+| 11 | `uint8` | `GOODNESS_OF_FIT_THRESHOLD` | value × 255 (246 ≈ 0.96) |
+| 12 | `uint8` | `MAX_DRAG_FACTOR_RECOVERY_PERIOD` | s |
+| 13-14 | `uint16` | `LOWER_DRAG_FACTOR_THRESHOLD` | drag factor |
+| 15-16 | `uint16` | `UPPER_DRAG_FACTOR_THRESHOLD` | drag factor |
+| 17 | `uint8` | `DRAG_COEFFICIENTS_ARRAY_LENGTH` | as is |
 
 ```text
 Stroke Detection Settings (UUID: 5d9c04cd-dcec-4551-8169-8c81f14d9d9d)
@@ -142,7 +138,7 @@ Currently the Notify/Read includes the following data (11 bytes total):
 
 Byte 0 includes the stroke detection type and impulse data array length with a bit mask detailed below:
 
-_Stroke Detection Type_ - method used for stroke phase detection (bits 0-1)
+_Stroke Detection Type_ (bits 0-1): method used for stroke phase detection
 
 ```cpp
 Torque = 0x00;
@@ -150,22 +146,19 @@ Slope = 0x01;
 Both = 0x02;
 ```
 
-_Impulse Data Array Length_ - number of impulses stored for calculations (bits 2-6, value range 1-31)
+_Impulse Data Array Length_ (bits 2-6, value range 1-31): number of impulses stored for calculations
 
-_Is Compiled With Double_ - indicates whether the firmware was compiled with double precision (bit 7, read-only)
+_Is Compiled With Double_ (bit 7, read-only): indicates whether the firmware was compiled with double precision
 
-Bytes 1-2 (signed short) is the [Minimum Powered Torque](./settings.md#minimum_powered_torque) with a resolution (scale) of 10,000 (i.e. value of 5,000 translates to 0.5).
+| Byte(s) | Type | Setting | Encoding |
+| --- | --- | --- | --- |
+| 1-2 | `int16` | `MINIMUM_POWERED_TORQUE` | value × 10,000 (5,000 = 0.5) |
+| 3-4 | `int16` | `MINIMUM_DRAG_TORQUE` | value × 10,000 (2,500 = 0.25) |
+| 5-6 | `int16` | `MINIMUM_RECOVERY_SLOPE` | value × 1,000 (1,500 = 1.5) |
+| 7-9 | 24 bits | `MINIMUM_RECOVERY_TIME` (bits 0-11), `MINIMUM_DRIVE_TIME` (bits 12-23) | ms, max 4,095 (~4.1 s) each |
+| 10 | `uint8` | `DRIVE_HANDLE_FORCES_MAX_CAPACITY` | as is (minimum 1) |
 
-Bytes 3-4 (signed short) is the [Minimum Drag Torque](./settings.md#minimum_drag_torque) with a resolution (scale) of 10,000 (i.e. value of 2,500 translates to 0.25).
-
-Bytes 5-6 (signed short) is the [Minimum Recovery Slope](./settings.md#minimum_recovery_slope) with a resolution (scale) of 1,000 (i.e. value of 1,500 translates to 1.5).
-
-Bytes 7-9 (3 bytes) encode the minimum stroke timing values with a resolution (scale) in milliseconds:
-
-- _Minimum Recovery Time_ - encoded in bits 0-11 (12 bits, max value 4,095, representing up to ~4.1 seconds)
-- _Minimum Drive Time_ - encoded in bits 12-23 (12 bits, max value 4,095, representing up to ~4.1 seconds)
-
-Byte 10 (unsigned char) is the [Drive Handle Forces Max Capacity](./settings.md#drive_handle_forces_max_capacity) (minimum value is 1).
+See the [stroke phase detection settings](./settings.md#stroke-phase-detection-filter-settings) for the meaning of each value.
 
 ```text
 Settings Control Point (UUID: 51ba0a00-8853-477c-bf43-6a09c36aac9f)
@@ -173,19 +166,29 @@ Settings Control Point (UUID: 51ba0a00-8853-477c-bf43-6a09c36aac9f)
 
 Uses Indicate and allow Write to change the settings. The structure corresponds to the standard BLE profile Control Point with the difference that custom OpCodes are used for each setting:
 
-```cpp
-    SetLogLevel = 17U,
-    ChangeBleService = 18U,
-    SetDeltaTimeLogging = 19U,
-    SetSdCardLogging = 20U,
-    SetMachineSettings = 21U,
-    SetSensorSignalSettings = 22U,
-    SetDragFactorSettings = 23U,
-    SetStrokeDetectionSettings = 24U,
-    RestartDevice = 31U,
-```
+| OpCode | Name | Payload |
+| --- | --- | --- |
+| 17 | `SetLogLevel` | 1 byte, 0-6 |
+| 18 | `ChangeBleService` | 1 byte, BLE service flag |
+| 19 | `SetDeltaTimeLogging` | 1 byte, 0/1 |
+| 20 | `SetSdCardLogging` | 1 byte, 0/1 |
+| 21 | `SetMachineSettings` | bytes 1-8 of Settings |
+| 22 | `SetSensorSignalSettings` | bytes 9-10 of Settings |
+| 23 | `SetDragFactorSettings` | bytes 11-17 of Settings |
+| 24 | `SetStrokeDetectionSettings` | bytes 0-10 of Stroke Detection Settings (bit 7 of byte 0 is read-only and ignored) |
+| 31 | `RestartDevice` | none |
 
-The response to the Write is sent via Indicate and the structure follows the BLE Control Point standard (i.e. starts with the ResponseCode - 16 for CSC, 32 for CPS and 128 for FTMS, depending on the active BLE service -, followed by the request OpCode, then the ResponseOpCode - e.g. 1 for success or 2 for an unsupported request OpCode).
+The response to the Write is sent via Indicate and the structure follows the BLE Control Point standard: `[ResponseCode, request OpCode, Result]`. The ResponseCode depends on the active BLE service: 16 for CSC, 32 for CPS and 128 for FTMS.
+
+`Result` values:
+
+| Value | Name | Meaning |
+| --- | --- | --- |
+| 1 | `Successful` | The request was applied or stored |
+| 2 | `UnsupportedOpCode` | The OpCode is not available, e.g. a runtime settings OpCode without `ENABLE_RUNTIME_SETTINGS` |
+| 3 | `InvalidParameter` | Wrong payload length or out-of-range value |
+| 4 | `OperationFailed` | Validation failed |
+| 5 | `ControlNotPermitted` | The control request is refused |
 
 Also a Notify is sent by the Settings characteristic (or by the Stroke Detection Settings characteristic for `SetStrokeDetectionSettings`) including the active settings. Log level and logging changes apply immediately, so the Notify includes the new values. New runtime settings are only saved, so the Notify keeps reporting the values in use until the device restarts. A BLE service change is saved and the device restarts to apply it.
 
@@ -193,14 +196,7 @@ Please note that the new BLE service structure is currently experimental and the
 
 For an example of an implementation in JavaScript, please visit the [WebGUI page](https://github.com/Abasz/ESPRowingMonitor-WebGUI/blob/master/src/common/services/ergometer/erg-settings.service.ts).
 
-Please note that `SetMachineSettings`, `SetSensorSignalSettings`, `SetDragFactorSettings`, `SetStrokeDetectionSettings` OpCodes only available if firmware is compiled with [`ENABLE_RUNTIME_SETTINGS`](./settings.md#enable_runtime_settings) flag. Otherwise sending this OpCode it will return `UnsupportedOpCode`. Furthermore, device restart (e.g. sending Restart Device OpCode) is necessary for the new settings to take effect. The structure corresponds to bytes of the Settings Characteristic and Stroke Detection Settings Characteristic above as follows:
-
-- `SetMachineSettings` follows bytes 1-8 of Settings Characteristic
-- `SetSensorSignalSettings` follows bytes 9-10 of Settings Characteristic
-- `SetDragFactorSettings` follows bytes 11-17 of Settings Characteristic
-- `SetStrokeDetectionSettings` follows the bytes 1-10 of Stroke Detection Settings Characteristic (11 bytes total)
-
-**Note:** The "Is Compiled With Double" bit (bit 7) in the Stroke Detection Settings is read-only and will be ignored when sent via the control point. Only bits 0-6 of byte 0 are used for `SetStrokeDetectionSettings`.
+Please note that `SetMachineSettings`, `SetSensorSignalSettings`, `SetDragFactorSettings`, `SetStrokeDetectionSettings` OpCodes only available if firmware is compiled with [`ENABLE_RUNTIME_SETTINGS`](./settings.md#enable_runtime_settings) flag. Otherwise sending this OpCode it will return `UnsupportedOpCode`. Furthermore, device restart (e.g. sending Restart Device OpCode) is necessary for the new settings to take effect.
 
 ## Over-the-Air updater
 
@@ -242,7 +238,7 @@ enum class OtaResponseOpCodes : unsigned char
     IncorrectFormat = 0x02,
     IncorrectFirmwareSize = 0x03,
     ChecksumError = 0x04,
-    InternalStorageError = 0x0ó5,
+    InternalStorageError = 0x05,
 };
 ```
 

@@ -5,6 +5,8 @@ There are multiple ways to install the code on the board. For common questions a
 
 For specifically supported boards, the simplest option is to use the precompiled firmware files provided on the [Releases page](https://github.com/Abasz/ESPRowingMonitor/releases) and flash them onto the board, for example via the [ESPTools browser flasher](https://espressif.github.io/esptool-js/). The easiest starting point is usually the `dynamic` rower profile, which supports runtime-configurable settings over BLE via the [WebGUI](https://abasz.github.io/ESPRowingMonitor-WebGUI/). For already calibrated rowers, dedicated profile-specific firmware can also be used. Firmware can also be flashed with the desktop GUI flasher provided for Windows, Linux, and macOS (see below).
 
+The `Build & Attach Firmware to Release` GitHub workflow builds every PlatformIO environment when a release is created and attaches a `firmware_<environment>_<chip>.zip` to the release, holding the `.bin` files of that environment.
+
 For custom boards, the firmware needs to be compiled locally. ESP Rowing Monitor uses PlatformIO for firmware builds and CMake for host-side tests and calibration tooling.
 
 For Linux systems, an install script (`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Abasz/ESPRowingMonitor/refs/heads/master/tools/install.sh)"`) that downloads the code and dependencies and an interactive auto compiler script are provided. These guide the user through installation and compilation (see more details [below](#auto-compiler)). On Windows, PlatformIO and optionally VS Code need to be installed manually. There are several tutorials on YouTube as well as on the [PlatformIO main page](https://platformio.org/).
@@ -52,12 +54,14 @@ The generic board profile should work with most ESP32 boards, as it does not con
 
 Currently there are 6 specific boards that are set up and supported:
 
-1. FireBeetle 2 ESP32-E
-2. FireBeetle 2 ESP32-S3 (N4)
-3. ESP32 Devkit 1.0
-4. Lolin S3 mini
-5. Waveshare ESP32-S3 Zero
-6. ESP32-S3 Super Mini
+| Board | Chip | Board profile |
+| --- | --- | --- |
+| FireBeetle 2 ESP32-E | ESP32 | [firebeetle2](../src/profiles/firebeetle2.board-profile.h) |
+| FireBeetle 2 ESP32-S3 (N4) | ESP32-S3 | [firebeetle2-s3](../src/profiles/firebeetle2-s3.board-profile.h) |
+| ESP32 Devkit 1.0 | ESP32 | [devkit-v1](../src/profiles/devkit-v1.board-profile.h) |
+| Lolin S3 mini | ESP32-S3 | [lolinS3-mini](../src/profiles/lolinS3-mini.board-profile.h) |
+| Waveshare ESP32-S3 Zero | ESP32-S3 | [esp32s3-zero](../src/profiles/esp32s3-zero.board-profile.h) |
+| ESP32-S3 Super Mini | ESP32-S3 | [esp32s3-super-mini](../src/profiles/esp32s3-super-mini.board-profile.h) |
 
 The FireBeetle 2 ESP32-E board takes advantage of its internal connection between the battery and the ADC pin to measure battery level without additional circuitry, and its RGB LED can be used to indicate the measured battery level. It also uses features such as a digital switch for the hall sensor power so battery consumption in deep sleep is minimal. To wake the device up, a separate wakeup interrupt can be configured, for example using a reed switch on the handle chain sprocket. These settings can be enabled in the board profile. Please refer to the [Settings](./settings.md) page.
 
@@ -89,6 +93,8 @@ The monitor provided with this rower was not very capable especially as it did n
 
 Currently there are supported rower profiles for KayakFirst and [Old Danube Kayak](http://olddanube.com) ergometers.
 
-1. Standard KayakFirst rower profile is for the older orange KayakFirst machine fitted with a 3-magnet holder bracket.
-2. Blue KayakFirst machine that has 6 magnets built in and is supported by a dedicated tuned profile.
-3. Old Danube profiles for machines built in or after 2026 using 6 magnets.
+| Machine | Rower profile | Notes |
+| --- | --- | --- |
+| Older orange KayakFirst | [kayakFirst](../src/profiles/kayakFirst.rower-profile.h) | Fitted with a 3-magnet holder bracket |
+| Blue KayakFirst | [kayakFirstBlue](../src/profiles/kayakFirstBlue.rower-profile.h) | Has 6 magnets built in, dedicated tuned profile |
+| Old Danube (built in or after 2026) | [oldDanube](../src/profiles/oldDanube.rower-profile.h), [oldDanubeCompact](../src/profiles/oldDanubeCompact.rower-profile.h), [oldDanubeOld](../src/profiles/oldDanubeOld.rower-profile.h) | Uses 6 magnets |

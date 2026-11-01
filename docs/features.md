@@ -22,9 +22,11 @@ It supports dual BLE connections, allowing simultaneous use of two clients, e.g.
 
 ESP Rowing Monitor supports three standard BLE profiles that allows it to be connected to smart watches and 3rd party apps:
 
-1. Cycling Speed and Cadence Sensor profile
-2. Power Meter Sensor profile
-3. Fitness Machine Rowing profile (currently experimental)
+| Profile | Service UUID |
+| --- | --- |
+| Cycling Speed and Cadence Sensor | `0x1816` |
+| Power Meter Sensor | `0x1818` |
+| Fitness Machine Rowing (currently experimental) | `0x1826` |
 
 Switching between the profiles can be done through the WebGUI, via BLE Control Point using a specific OpCode (18). The implementation of these profiles complies with BLE standards, although the OpCode used is not standard. Alternatively all settings are settable through the [Settings Service profile](custom-ble-services.md#settings-service).
 
@@ -47,9 +49,11 @@ Extending the FTMS capabilities would require full redesign of the firmware with
 
 In addition to the implemented standard profiles, ESP Rowing Monitor exposes custom BLE services for additional metrics, settings management, and OTA updates. These are fully supported by the official [WebGUI](https://abasz.github.io/ESPRowingMonitor-WebGUI/). The custom services are:
 
-1. Extended Metrics Service, which includes extended metrics, handle forces, and optional delta-time logging
-2. Settings Service for runtime-readable settings and runtime-configurable parameters when enabled
-3. Over-the-Air Update Service for wireless firmware updates
+| Service | UUID | Provides |
+| --- | --- | --- |
+| Extended Metrics | `a72a5762-803b-421d-a759-f0314153da97` | Extended metrics, handle forces, and optional delta-time logging |
+| Settings | `56892de1-7068-4b5a-acaa-473d97b02206` | Runtime-readable settings and runtime-configurable parameters when enabled |
+| Over-the-Air update | `ed249319-32c3-4e9f-83d7-7bb5aa5d5d4b` | Wireless firmware updates |
 
 Please see more details on their specifications and protocols under [Custom BLE Services](./custom-ble-services.md).
 

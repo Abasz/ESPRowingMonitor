@@ -12,38 +12,26 @@ The algorithm used for calculating the necessary data for stroke detection can b
 
 I conducted some high-level tests and measured the execution times, which are shown in the table below for version 6:
 
-|IMPULSE_DATA_ARRAY_LENGTH|Execution time (us)|
-|:-----------------------:|:-----------------:|
-|18                       |4628               |
-|15                       |3308               |
-|12                       |2393               |
-|9                        |1636               |
-|8                        |1425               |
-|7                        |1222               |
-|6                        |1062               |
-|5                        |990                |
-|3                        |748                |
+| `IMPULSE_DATA_ARRAY_LENGTH` | Double precision (us) | Float precision (us) |
+| :---: | :---: | :---: |
+| 18 | 4628 | 1854 |
+| 15 | 3308 | 1469 |
+| 12 | 2393 | 1206 |
+| 9 | 1636 | 965 |
+| 8 | 1425 | 908 |
+| 7 | 1222 | 839 |
+| 6 | 1062 | 780 |
+| 5 | 990 | 773 |
+| 3 | 748 | 618 |
 
-The above table shows that with an `IMPULSE_DATA_ARRAY_LENGTH` size of 18, the total execution time of the calculations on every impulse is around 5ms if double precision is used. This could cause issues, for instance, when a new impulse comes in before the previous calculation is finished. Due to this, currently, the compiler does not allow an `IMPULSE_DATA_ARRAY_LENGTH` size higher than 15 (and double precision) and gives a warning at 14.
+The double precision column shows that with an `IMPULSE_DATA_ARRAY_LENGTH` size of 18, the total execution time of the calculations on every impulse is around 5ms if double precision is used. This could cause issues, for instance, when a new impulse comes in before the previous calculation is finished. Due to this, currently, the compiler does not allow an `IMPULSE_DATA_ARRAY_LENGTH` size higher than 15 (and double precision) and gives a warning at 14.
 
 As an example, on my setup, I use 3 impulses per rotation. Based on my experience, the delta times cannot dip below 10ms. So with an `IMPULSE_DATA_ARRAY_LENGTH` size of 7 (execution time with double is approximately 1.2ms), this should be pretty much fine.
 
 On other machine where 6 impulse per rotation happens, thanks to the more efficient algorithm, for an `IMPULSE_DATA_ARRAY_LENGTH` size of 12 with double precision can be used safely as the delta times should not dip below 2.3ms, giving sufficient buffer time for BLE updates to run.
 _Note: on a dual core MCU frequent BLE related tasks are offloaded to the second core, and the ISR and the algorithm - along with small one-off and less frequent tasks - run on the main core, so strictly speaking these functions should not interfere on a dual core ESP32._
 
-If, for some reason, testing shows that a higher value for the `IMPULSE_DATA_ARRAY_LENGTH` size is necessary, the execution time can be reduced to some extent if float precision is used instead of double. This is due to the fact that on the 32bit ESP32 MCU doubles are emulated hence, performance suffers:
-
-|IMPULSE_DATA_ARRAY_LENGTH|Execution time (us)|
-|:-----------------------:|:-----------------:|
-|18                       |1854               |
-|15                       |1469               |
-|12                       |1206               |
-|9                        |965                |
-|8                        |908                |
-|7                        |839                |
-|6                        |780                |
-|5                        |773                |
-|3                        |618                |
+If, for some reason, testing shows that a higher value for the `IMPULSE_DATA_ARRAY_LENGTH` size is necessary, the execution time can be reduced to some extent if float precision is used instead of double (see the last column above). This is due to the fact that on the 32bit ESP32 MCU doubles are emulated hence, performance suffers.
 
 Using float precision instead of double precision, of course, reduces the precision but shaves off the execution times significantly (notice the 4.6ms compared 1.8 for 18 data point). I have not run extensive testing on this, but for the limited simulations I run, this did not make a significant difference.
 
