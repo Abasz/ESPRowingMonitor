@@ -2,19 +2,27 @@ find_program(CLANG_TIDY_EXE NAMES clang-tidy clang-tidy-22 clang-tidy-21
                                   clang-tidy-20 REQUIRED)
 
 # Fall back the lint target to C++23 when the project uses C++26 but the found
-# clang-tidy is version 21 or older, determined from its versioned filename.
+# clang-tidy is version 21 or older, determined from its --version output.
 set(LINT_CXX_STANDARD ${CMAKE_CXX_STANDARD})
 if(CMAKE_CXX_STANDARD GREATER_EQUAL 26)
-  get_filename_component(clang_tidy_name "${CLANG_TIDY_EXE}" NAME)
-  if(clang_tidy_name MATCHES "^clang-tidy-([0-9]+)$")
+  execute_process(
+    COMMAND "${CLANG_TIDY_EXE}" --version
+    OUTPUT_VARIABLE clang_tidy_version_output
+    ERROR_QUIET)
+  if(clang_tidy_version_output MATCHES "version ([0-9]+)")
     if(CMAKE_MATCH_1 LESS 22)
       set(LINT_CXX_STANDARD 23)
       message(
         STATUS
           "clang-tidy ${CMAKE_MATCH_1} found; lint target falls back to C++23")
     endif()
+  else()
+    message(
+      WARNING
+        "Could not read the clang-tidy version; linting as C++${CMAKE_CXX_STANDARD}"
+    )
   endif()
-  unset(clang_tidy_name)
+  unset(clang_tidy_version_output)
 endif()
 find_program(IWYU_PATH NAMES include-what-you-use iwyu)
 
