@@ -28,11 +28,6 @@ std::string generateSerial();
 
 static constexpr unsigned char generatedSerialLength = 6U;
 
-consteval bool isOdd(unsigned long number)
-{
-    return number % 2 != 0;
-};
-
 template <typename T>
     requires std::totally_ordered<T>
 constexpr bool

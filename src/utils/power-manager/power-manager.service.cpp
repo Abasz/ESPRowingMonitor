@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iterator>
 #include <ranges>
+#include <span>
 #include <utility>
 
 #include "driver/gpio.h"
@@ -14,12 +15,11 @@
 #include "Arduino.h"
 #include "ArduinoLog.h"
 
-#include "globals.h"
-
 #include "./power-manager.service.h"
 
 #include "../../peripherals/led/led.service.interface.h"
 #include "../configuration.h"
+#include "../series/median.h"
 
 PowerManagerService::PowerManagerService(ILedService &_ledService)
     : ledService(_ledService)
@@ -94,18 +94,7 @@ unsigned char PowerManagerService::measureBattery() const
     
             return std::clamp(rawNewBatteryLevel, 0.0F, 100.0F); });
 
-    const unsigned char mid = Configurations::batteryLevelArrayLength / 2;
-    std::ranges::nth_element(batteryLevels, std::ranges::next(std::begin(batteryLevels), mid));
-
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    const auto midValue = batteryLevels[mid];
-
-    if constexpr (isOdd(batteryLevels.size()))
-    {
-        return std::lround(midValue);
-    }
-
-    return std::lround((midValue + std::ranges::max(batteryLevels | std::views::take(mid))) / 2);
+    return std::lround(medianInPlace(std::span(batteryLevels)));
 }
 
 unsigned char PowerManagerService::setupBatteryMeasurement() const

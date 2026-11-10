@@ -20,9 +20,9 @@ class TSQuadraticSeries
     Series seriesX;
     Series seriesY;
     TSLinearSeries linearResidue;
+    std::vector<Configurations::precision> medianBuffer;
 
     [[nodiscard]] Configurations::precision calculateA(unsigned char pointOne, unsigned char pointTwo, unsigned char pointThree) const;
-    [[nodiscard]] Configurations::precision seriesAMedian() const;
 
     static constexpr unsigned short calculateMaxSeriesALength(const unsigned short seriesLength, const unsigned short seriesAInnerLength)
     {
@@ -52,6 +52,7 @@ public:
         if (_maxSeriesLength > 0)
         {
             seriesA.reserve(_maxSeriesLength - 3);
+            medianBuffer.reserve(maxSeriesALength);
         }
     }
 

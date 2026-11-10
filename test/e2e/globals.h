@@ -10,8 +10,3 @@ extern StrokeController strokeController;
 
 void setupRotationCapture();
 void attachRotationInterrupt();
-
-consteval bool isOdd(unsigned long number)
-{
-    return number % 2 != 0;
-};

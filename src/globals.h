@@ -66,11 +66,6 @@ void printTimestamp(Print *_logOutput);
 
 std::string generateSerial();
 
-consteval bool isOdd(unsigned long number)
-{
-    return number % 2 != 0;
-};
-
 template <typename T>
     requires std::totally_ordered<T>
 constexpr bool

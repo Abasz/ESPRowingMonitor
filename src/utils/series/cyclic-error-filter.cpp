@@ -1,12 +1,13 @@
 #include <algorithm>
+#include <array>
 #include <cmath>
-#include <iterator>
-#include <ranges>
+#include <span>
 
 #include "./cyclic-error-filter.h"
 
 #include "../configuration.h"
 #include "./exponential-weighted-average.h"
+#include "./median.h"
 #include "./ols-linear-series.h"
 #include "./series.h"
 
@@ -34,21 +35,9 @@ void CyclicErrorFilter::SlotErrorTracker::push(const Configurations::precision d
 
 Configurations::precision CyclicErrorFilter::SlotErrorTracker::median() const
 {
-    std::array<Configurations::precision, bufferSize> sorted(buffer);
+    std::array<Configurations::precision, bufferSize> values(buffer);
 
-    const auto mid = count / 2;
-    const auto filled = sorted | std::views::take(count);
-    std::ranges::nth_element(filled, std::ranges::next(std::begin(filled), mid));
-
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    const auto midValue = sorted[mid];
-
-    if ((count & 1) != 0)
-    {
-        return midValue;
-    }
-
-    return (midValue + std::ranges::max(sorted | std::views::take(mid))) / 2;
+    return medianInPlace(std::span(values).first(count));
 }
 
 Configurations::precision CyclicErrorFilter::SlotErrorTracker::meanSign() const

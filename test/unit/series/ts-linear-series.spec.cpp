@@ -18,15 +18,10 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
         tsReg.push(testCase[1] / 1e6, testCase[0] / 1e6);
     }
 
-    SECTION("median method should correctly calculate Median")
+    SECTION("coefficientA method should calculate the median slope")
     {
         const auto expectedMedian = -39.37665713543009;
-        REQUIRE_THAT(tsReg.median(), Catch::Matchers::WithinRel(expectedMedian, 0.0000001));
-    }
-
-    SECTION("coefficientA method should assign the median to coefficientA")
-    {
-        REQUIRE(tsReg.median() == tsReg.coefficientA());
+        REQUIRE_THAT(tsReg.coefficientA(), Catch::Matchers::WithinRel(expectedMedian, 0.0000001));
     }
 
     SECTION("coefficientB method should calculate coefficientB correctly")
@@ -148,12 +143,6 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
 
     SECTION("with edge cases")
     {
-        SECTION("median should return 0 for empty series")
-        {
-            TSLinearSeries tsRegEmpty(5);
-            REQUIRE(tsRegEmpty.median() == 0.0);
-        }
-
         SECTION("coefficientA should return 0 for empty series")
         {
             TSLinearSeries tsRegEmpty(5);

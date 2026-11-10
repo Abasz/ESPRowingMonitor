@@ -1,10 +1,12 @@
 #include <algorithm>
 #include <iterator>
 #include <ranges>
+#include <span>
 
 #include "./ts-quadratic-series.h"
 
 #include "../configuration.h"
+#include "./median.h"
 #include "./series.h"
 #include "./ts-linear-series.h"
 
@@ -79,7 +81,9 @@ void TSQuadraticSeries::push(const Configurations::precision pointX, const Confi
         }
         ++i;
     }
-    a = seriesAMedian();
+    medianBuffer.clear();
+    std::ranges::copy(seriesA | std::views::join, std::back_inserter(medianBuffer));
+    a = medianInPlace(std::span(medianBuffer));
 
     linearResidue.reset();
     i = 0;
@@ -120,32 +124,6 @@ Configurations::precision TSQuadraticSeries::calculateA(const unsigned char poin
             (xPointThree * yPointTwo - xPointTwo * yPointThree)) /
            ((xPointOne - xPointTwo) * (xPointOne - xPointThree) * (xPointTwo - xPointThree));
     // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-}
-
-Configurations::precision TSQuadraticSeries::seriesAMedian() const
-{
-    std::vector<Configurations::precision> flattened;
-    if (maxSeriesALength > 0)
-    {
-        flattened.reserve(maxSeriesALength);
-    }
-
-    std::ranges::copy(seriesA | std::views::join, std::back_inserter(flattened));
-
-    const auto flattenedSize = flattened.size();
-    const unsigned int mid = flattenedSize / 2;
-
-    std::ranges::nth_element(flattened, std::ranges::next(std::begin(flattened), mid));
-
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    const auto midValue = flattened[mid];
-
-    if ((flattenedSize & 1) != 0)
-    {
-        return midValue;
-    }
-
-    return (midValue + std::ranges::max(flattened | std::views::take(mid))) / 2;
 }
 
 // This function returns the R^2 as a goodness of fit indicator

@@ -1,11 +1,13 @@
 // IWYU pragma: no_include <format>
 #include <algorithm>
 #include <iterator>
-#include <ranges>
+#include <span>
+#include <vector>
 
 #include "./series.h"
 
 #include "../configuration.h"
+#include "./median.h"
 
 const Configurations::precision &Series::operator[](std::size_t index) const
 {
@@ -45,25 +47,9 @@ Configurations::precision Series::average() const
 
 Configurations::precision Series::median() const
 {
-    if (seriesArray.empty())
-    {
-        return 0.0;
-    }
+    std::vector<Configurations::precision> values(seriesArray);
 
-    const auto seriesArraySize = seriesArray.size();
-    const unsigned int mid = seriesArraySize / 2;
-    std::vector<Configurations::precision> sortedArray(seriesArray);
-    std::ranges::nth_element(sortedArray, std::ranges::next(std::begin(sortedArray), mid));
-
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    const auto midValue = sortedArray[mid];
-
-    if ((seriesArraySize & 1) != 0)
-    {
-        return midValue;
-    }
-
-    return (midValue + std::ranges::max(sortedArray | std::views::take(mid))) / 2;
+    return medianInPlace(std::span(values));
 }
 
 void Series::push(const Configurations::precision value)
