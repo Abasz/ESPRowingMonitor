@@ -4,6 +4,7 @@
 #include <span>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "ArduinoLog.h"
 #include "NimBLEDevice.h"
@@ -120,6 +121,7 @@ void OtaUpdaterService::handleBegin(const std::span<const unsigned char> payload
     unsigned int bufferSize = perPackageDataSize * bufferCapacity;
 
     Log.verboseln("OTA MTU size: %d; Attribute size: %d; buffer size: %d", mtu, perPackageDataSize, bufferSize);
+    buffer.reserve(bufferSize);
 
     const auto length = 9U;
     std::array<unsigned char, length> response = {
@@ -264,7 +266,7 @@ void OtaUpdaterService::terminateUpload()
 {
     Log.infoln("Terminating OTA Update");
 
-    buffer.clear();
+    buffer = std::vector<unsigned char>();
     Update.abort();
 
     attachRotationInterrupt();
@@ -272,10 +274,11 @@ void OtaUpdaterService::terminateUpload()
 
 void OtaUpdaterService::flushBuffer()
 {
-    while (!buffer.empty())
+    if (buffer.empty())
     {
-        auto element = buffer.front();
-        Update.write(&element, 1);
-        buffer.pop_front();
+        return;
     }
+
+    Update.write(buffer.data(), buffer.size());
+    buffer.clear();
 }

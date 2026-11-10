@@ -387,6 +387,13 @@ TEST_CASE("OtaUpdaterService", "[ota]")
                     Verify(Method(mockUpdate, write)).AtLeastOnce();
                 }
 
+                SECTION("should write the full buffer in a single call")
+                {
+                    otaService.onData(flushPackageRequest, mtu);
+
+                    Verify(Method(mockUpdate, write).Using(Any(), expectedBufferSize)).Once();
+                }
+
                 SECTION("should send OtaResponseOpCodes::Ok after writing to OTA partition")
                 {
                     When(OverloadedMethod(mockTxCharacteristic, setValue, void(const unsigned char *data, std::size_t length)).Using(Any(), 1U)).AlwaysDo([&resultResponse](const unsigned char *data, std::size_t length)

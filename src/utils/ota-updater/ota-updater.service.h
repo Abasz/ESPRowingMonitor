@@ -1,8 +1,8 @@
 #pragma once
 
 #include <cstddef>
-#include <deque>
 #include <span>
+#include <vector>
 
 #include "./ota-updater.service.interface.h"
 
@@ -14,7 +14,7 @@ class OtaUpdaterService final : public IOtaUpdaterService
 {
     NimBLECharacteristic *otaTxCharacteristic = nullptr;
 
-    std::deque<unsigned char> buffer;
+    std::vector<unsigned char> buffer;
     unsigned short mtu = 512;
     const unsigned char blePackageHeaderSize = 3;
     const unsigned char bufferCapacity = 40;
