@@ -135,6 +135,17 @@ TEST_CASE("Series")
         CHECK(series.average() == 0.0);
     }
 
+    SECTION("reset method should keep the capacity of a bounded series")
+    {
+        Series series(5);
+        series.push(10.0);
+        const auto capacity = series.capacity();
+
+        series.reset();
+
+        REQUIRE(series.capacity() == capacity);
+    }
+
     SECTION("when a maximum series length is given")
     {
         SECTION("roll the window once the length is exceeded")

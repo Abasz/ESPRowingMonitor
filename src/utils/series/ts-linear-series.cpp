@@ -153,12 +153,19 @@ void TSLinearSeries::reset()
 {
     seriesX.reset();
     seriesY.reset();
-
-    std::vector<std::vector<Configurations::precision>> clear;
-    clear.reserve(maxSeriesLength > 0 ? maxSeriesLength : slopes.size());
-    slopes.swap(clear);
-
     a = 0;
+    b = 0;
+
+    if (maxSeriesLength > 0)
+    {
+        slopes.clear();
+
+        return;
+    }
+
+    std::vector<std::vector<Configurations::precision>> released;
+    released.reserve(slopes.size());
+    slopes.swap(released);
 }
 
 std::size_t TSLinearSeries::size() const

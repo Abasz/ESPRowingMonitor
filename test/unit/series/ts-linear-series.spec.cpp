@@ -45,13 +45,72 @@ TEST_CASE("Theil Sen Linear Regression", "[regression]")
         REQUIRE(tsReg.size() == tsLinearTestMaxSize);
     }
 
-    SECTION("reset method should clear the series")
+    SECTION("reset method should")
     {
-        tsReg.reset();
+        TSLinearSeries tsRegReset(tsLinearTestMaxSize);
+        tsRegReset.push(1.0, 2.0);
+        tsRegReset.push(2.0, 4.0);
+        tsRegReset.push(3.0, 6.0);
+        static_cast<void>(tsRegReset.coefficientA());
+        static_cast<void>(tsRegReset.coefficientB());
 
-        REQUIRE(tsReg.size() == 0);
-        REQUIRE(tsReg.median() == 0);
-        REQUIRE(tsReg.coefficientA() == 0);
+        tsRegReset.reset();
+
+        SECTION("empty the series")
+        {
+            REQUIRE(tsRegReset.size() == 0);
+        }
+
+        SECTION("reset coefficient A")
+        {
+            REQUIRE(tsRegReset.coefficientA() == 0);
+        }
+
+        SECTION("reset coefficient B")
+        {
+            REQUIRE(tsRegReset.coefficientB() == 0);
+        }
+
+        SECTION("fit new points as a fresh series does")
+        {
+            TSLinearSeries tsRegFresh(tsLinearTestMaxSize);
+            for (const auto &[pointX, pointY] : std::array{std::array{1.0, 5.0}, std::array{2.0, 3.0}, std::array{3.0, 2.0}, std::array{4.0, -1.0}})
+            {
+                tsRegReset.push(pointX, pointY);
+                tsRegFresh.push(pointX, pointY);
+            }
+
+            CHECK_THAT(tsRegReset.coefficientA(), Catch::Matchers::WithinRel(tsRegFresh.coefficientA(), 0.0000001));
+            CHECK_THAT(tsRegReset.coefficientB(), Catch::Matchers::WithinRel(tsRegFresh.coefficientB(), 0.0000001));
+        }
+    }
+
+    SECTION("reset method on an unbounded series should")
+    {
+        TSLinearSeries tsRegUnbounded(0);
+        tsRegUnbounded.push(1.0, 2.0);
+        tsRegUnbounded.push(2.0, 4.0);
+        tsRegUnbounded.push(3.0, 6.0);
+
+        tsRegUnbounded.reset();
+
+        SECTION("empty the series")
+        {
+            REQUIRE(tsRegUnbounded.size() == 0);
+        }
+
+        SECTION("fit new points as a fresh series does")
+        {
+            TSLinearSeries tsRegFresh(0);
+            for (const auto &[pointX, pointY] : std::array{std::array{1.0, 5.0}, std::array{2.0, 3.0}, std::array{3.0, 2.0}, std::array{4.0, -1.0}})
+            {
+                tsRegUnbounded.push(pointX, pointY);
+                tsRegFresh.push(pointX, pointY);
+            }
+
+            CHECK_THAT(tsRegUnbounded.coefficientA(), Catch::Matchers::WithinRel(tsRegFresh.coefficientA(), 0.0000001));
+            CHECK_THAT(tsRegUnbounded.coefficientB(), Catch::Matchers::WithinRel(tsRegFresh.coefficientB(), 0.0000001));
+        }
     }
 
     SECTION("yAtSeriesBegin method should return first Y value")

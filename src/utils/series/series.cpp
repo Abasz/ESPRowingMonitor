@@ -92,12 +92,18 @@ void Series::push(const Configurations::precision value)
 
 void Series::reset()
 {
-    std::vector<Configurations::precision> clear;
-
-    clear.reserve(maxSeriesLength > 0 ? maxSeriesLength : std::min<unsigned int>(seriesArray.size(), maxAllocationCapacity));
-    seriesArray.swap(clear);
-
     seriesSum = 0;
+
+    if (maxSeriesLength > 0)
+    {
+        seriesArray.clear();
+
+        return;
+    }
+
+    std::vector<Configurations::precision> released;
+    released.reserve(std::min<unsigned int>(seriesArray.size(), maxAllocationCapacity));
+    seriesArray.swap(released);
 }
 
 Configurations::precision Series::sum() const

@@ -81,7 +81,7 @@ void TSQuadraticSeries::push(const Configurations::precision pointX, const Confi
     }
     a = seriesAMedian();
 
-    TSLinearSeries linearResidue(maxSeriesLength, seriesXSize, maxAllocationCapacity);
+    linearResidue.reset();
     i = 0;
     while (i < seriesXSize)
     {
