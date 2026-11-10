@@ -269,7 +269,7 @@ static_assert(INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT <= std::numeric_limits<uns
 #endif
 
 // NOLINTBEGIN(cppcoreguidelines-macro-to-enum)
-#define maxImpulseWhenDouble 15
+#define maxImpulseWhenDouble 16
 #define maxImpulseWhenFloat 18
 // NOLINTEND(cppcoreguidelines-macro-to-enum)
 
@@ -295,14 +295,14 @@ static_assert(INITIAL_BATTERY_LEVEL_MEASUREMENT_COUNT <= std::numeric_limits<uns
         #define PRECISION float
     #elif defined(FLOATING_POINT_PRECISION)
         #if FLOATING_POINT_PRECISION == PRECISION_DOUBLE
-            #warning "Using too many data points (i.e. setting `IMPULSE_DATA_ARRAY_LENGTH` to a high number) will increase loop execution time. Using 15 and a precision of double would require around 3.4-4ms to complete all calculations. Hence impulses may be missed. So setting precision to float to save on execution time (but potentially loose some precision). Thus, consider changing precision from double to float. For further details please refer to [docs](docs/settings.md#impulse_data_array_length)"
+            #warning "Using too many data points (i.e. setting `IMPULSE_DATA_ARRAY_LENGTH` to a high number) will increase loop execution time. Using 16 and a precision of double would require around 2.6-3.3ms to complete all calculations. Hence impulses may be missed. So setting precision to float to save on execution time (but potentially loose some precision). Thus, consider changing precision from double to float. For further details please refer to [docs](docs/settings.md#impulse_data_array_length)"
         #endif
         #define PRECISION IF(FLOATING_POINT_PRECISION, double, float)
     #endif
 #endif
 #if IMPULSE_DATA_ARRAY_LENGTH > maxImpulseWhenDouble && IMPULSE_DATA_ARRAY_LENGTH < maxImpulseWhenFloat
     #if (FLOATING_POINT_PRECISION == PRECISION_DOUBLE)
-        #warning "Using too many data points (i.e. setting `IMPULSE_DATA_ARRAY_LENGTH` to a high number) will increase loop execution time. Using 16 and a precision of double would require 3.9-4.7ms to complete all calculation. Hence impulses may be missed. So setting precision to float to save on execution time (but potentially loose some precision). For further details please refer to [docs](docs/settings.md#impulse_data_array_length)"
+        #warning "Using too many data points (i.e. setting `IMPULSE_DATA_ARRAY_LENGTH` to a high number) will increase loop execution time. Using 17 and a precision of double would require 2.8-3.5ms to complete all calculation. Hence impulses may be missed. So setting precision to float to save on execution time (but potentially loose some precision). For further details please refer to [docs](docs/settings.md#impulse_data_array_length)"
     #endif
     #define PRECISION float
 #endif

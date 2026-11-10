@@ -10,30 +10,30 @@ Please note that the SD card write only works with the dual core version as the 
 
 The algorithm used for calculating the necessary data for stroke detection can become rather CPU hungry. In a nutshell, the issue is that the Theil-Sen Quadratic Regression is O(N&#178;), which means that as the size of the `IMPULSE_DATA_ARRAY_LENGTH` increases, the time required to complete the calculations increases exponentially (for more information, please see [this explanation](https://github.com/laberning/openrowingmonitor/blob/v1beta/docs/physics_openrowingmonitor.md#use-of-quadratic-theil-senn-regression-for-determining-%CE%B1-and-%CF%89-based-on-time-and-%CE%B8)).
 
-I conducted some high-level tests and measured the execution times, which are shown in the table below for version 6:
+I measured the execution time of one loop iteration (stroke calculation, metrics copy and filter) on every impulse with the CPU cycle counter on an ESP32-S3 (Lolin S3 Mini, 240MHz). The table below shows the mean and the worst case (the sum of the slowest case of each step, so a slight overestimate) for the current version. For the method and details see the [performance audit](./performance-audit.md).
 
-| `IMPULSE_DATA_ARRAY_LENGTH` | Double precision (us) | Float precision (us) |
+| `IMPULSE_DATA_ARRAY_LENGTH` | Double precision, mean / worst (us) | Float precision, mean / worst (us) |
 | :---: | :---: | :---: |
-| 18 | 4628 | 1854 |
-| 15 | 3308 | 1469 |
-| 12 | 2393 | 1206 |
-| 9 | 1636 | 965 |
-| 8 | 1425 | 908 |
-| 7 | 1222 | 839 |
-| 6 | 1062 | 780 |
-| 5 | 990 | 773 |
-| 3 | 748 | 618 |
+| 18 | 3201 / 4059 | 838 / 1412 |
+| 15 | 2182 / 2830 | 628 / 1182 |
+| 12 | 1493 / 2038 | 469 / 1028 |
+| 9 | 911 / 1414 | 341 / 787 |
+| 8 | 754 / 1260 | 304 / 773 |
+| 7 | 620 / 1120 | 271 / 698 |
+| 6 | 513 / 1027 | 240 / 667 |
+| 5 | 420 / 907 | 215 / 647 |
+| 3 | 265 / 765 | 167 / 641 |
 
-The double precision column shows that with an `IMPULSE_DATA_ARRAY_LENGTH` size of 18, the total execution time of the calculations on every impulse is around 5ms if double precision is used. This could cause issues, for instance, when a new impulse comes in before the previous calculation is finished. Due to this, currently, the compiler does not allow an `IMPULSE_DATA_ARRAY_LENGTH` size higher than 15 (and double precision) and gives a warning at 14.
+The double precision column shows that with an `IMPULSE_DATA_ARRAY_LENGTH` size of 18, the total execution time of the calculations on every impulse is around 3.2ms on average and up to 4.1ms in the worst case if double precision is used. This could cause issues, for instance, when a new impulse comes in before the previous calculation is finished. Due to this, currently, the compiler does not allow an `IMPULSE_DATA_ARRAY_LENGTH` size higher than 16 (and double precision) and gives a warning at 15.
 
-As an example, on my setup, I use 3 impulses per rotation. Based on my experience, the delta times cannot dip below 10ms. So with an `IMPULSE_DATA_ARRAY_LENGTH` size of 7 (execution time with double is approximately 1.2ms), this should be pretty much fine.
+As an example, on my setup, I use 3 impulses per rotation. Based on my experience, the delta times cannot dip below 10ms. So with an `IMPULSE_DATA_ARRAY_LENGTH` size of 7 (execution time with double is approximately 0.6ms on average and 1.1ms at worst), this should be pretty much fine.
 
-On other machine where 6 impulse per rotation happens, thanks to the more efficient algorithm, for an `IMPULSE_DATA_ARRAY_LENGTH` size of 12 with double precision can be used safely as the delta times should not dip below 2.3ms, giving sufficient buffer time for BLE updates to run.
+On other machine where 6 impulse per rotation happens, thanks to the more efficient algorithm, for an `IMPULSE_DATA_ARRAY_LENGTH` size of 12 with double precision can be used safely (1.5ms on average, 2.0ms at worst) as the delta times should not dip below 2.3ms, giving sufficient buffer time for BLE updates to run.
 _Note: on a dual core MCU frequent BLE related tasks are offloaded to the second core, and the ISR and the algorithm - along with small one-off and less frequent tasks - run on the main core, so strictly speaking these functions should not interfere on a dual core ESP32._
 
 If, for some reason, testing shows that a higher value for the `IMPULSE_DATA_ARRAY_LENGTH` size is necessary, the execution time can be reduced to some extent if float precision is used instead of double (see the last column above). This is due to the fact that on the 32bit ESP32 MCU doubles are emulated hence, performance suffers.
 
-Using float precision instead of double precision, of course, reduces the precision but shaves off the execution times significantly (notice the 4.6ms compared 1.8 for 18 data point). I have not run extensive testing on this, but for the limited simulations I run, this did not make a significant difference.
+Using float precision instead of double precision, of course, reduces the precision but shaves off the execution times significantly (notice the 3.2ms compared to 0.8ms on average for 18 data points). I have not run extensive testing on this, but for the limited simulations I run, this did not make a significant difference.
 
 The below picture shows that the blue chart cuts some corners but generally follows the same curve (which does not mean that in certain edge cases the reduced precision does not create errors).
 
