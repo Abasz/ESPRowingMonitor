@@ -1,0 +1,6 @@
+# Checks intentionally disabled for the e2e replay tool.
+# The singletons and the mock are constructed at namespace scope like in
+# src/globals.cpp, and nothing here can catch a constructor exception.
+InheritParentConfig: true
+Checks: >-
+  -bugprone-throwing-static-initialization

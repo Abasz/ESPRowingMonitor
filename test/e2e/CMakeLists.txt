@@ -2,14 +2,15 @@
 # E2E Test Executable
 # =============================================================================
 
-file(GLOB UNIT_TEST_MOCKS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
+file(GLOB E2E_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
 
 add_executable(e2e-test EXCLUDE_FROM_ALL)
 
-target_sources(e2e-test PRIVATE ${UNIT_TEST_MOCKS})
+target_sources(e2e-test PRIVATE ${E2E_TEST_SOURCES})
 
-target_link_libraries(e2e-test PRIVATE rower_engine series project_options
-                                       FakeIt::FakeIt-standalone)
+target_link_libraries(
+  e2e-test PRIVATE rower_engine series project_options project_warnings
+                   FakeIt::FakeIt-standalone)
 
 target_include_directories(e2e-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
