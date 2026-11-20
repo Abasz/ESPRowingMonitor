@@ -11,8 +11,8 @@
 
 // Hardware settings
 #define IMPULSES_PER_REVOLUTION 6
-#define FLYWHEEL_INERTIA 0.029
-#define SPROCKET_RADIUS 2.7
+#define FLYWHEEL_INERTIA 0.0282
+#define SPROCKET_RADIUS 3.1
 #define CONCEPT_2_MAGIC_NUMBER 2.57
 
 // Sensor signal filter settings
