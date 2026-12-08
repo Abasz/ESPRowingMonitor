@@ -50,7 +50,7 @@ protected:
 
 public:
     virtual void abort(int errorCode) = 0;
-    virtual unsigned long analogReadMilliVolts(unsigned char pin) = 0;
+    virtual int analogReadMilliVolts(unsigned char pin) = 0;
     virtual void pinMode(unsigned char pin, unsigned char mode) = 0;
     virtual void digitalWrite(unsigned char pin, unsigned char val) = 0;
     virtual unsigned long micros() = 0;
@@ -88,7 +88,7 @@ inline unsigned char digitalPinToInterrupt(gpio_num_t pin)
 inline void attachInterrupt(unsigned char pin, const std::function<void(void)> &intRoutine, int mode) {}
 inline void detachInterrupt(unsigned char pin) {};
 
-inline unsigned long analogReadMilliVolts(unsigned char pin)
+inline int analogReadMilliVolts(unsigned char pin)
 {
     return mockArduino.get().analogReadMilliVolts(pin);
 };

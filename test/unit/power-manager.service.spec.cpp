@@ -26,7 +26,7 @@ TEST_CASE("PowerManagerService", "[utils]")
     Fake(Method(mockLedService, clear));
 
     PowerManagerService powerManager(mockLedService.get());
-    const auto analogVoltage = static_cast<unsigned int>(std::round((Configurations::batteryVoltageMax - 0.1) * 1000));
+    const auto analogVoltage = static_cast<int>(std::round((Configurations::batteryVoltageMax - 0.1) * 1000));
 
     When(Method(mockArduino, analogReadMilliVolts)).AlwaysReturn(analogVoltage);
     When(Method(mockArduino, esp_sleep_get_wakeup_causes)).AlwaysReturn(1U << ESP_SLEEP_WAKEUP_UNDEFINED);
@@ -106,8 +106,8 @@ TEST_CASE("PowerManagerService", "[utils]")
 
     SECTION("measureBattery method should")
     {
-        const auto analogVoltageMax = std::lround((Configurations::batteryVoltageMax + 1) * 1000);
-        const auto analogVoltageMin = std::lround((Configurations::batteryVoltageMin - 1) * 1000);
+        const auto analogVoltageMax = static_cast<int>(std::lround((Configurations::batteryVoltageMax + 1) * 1000));
+        const auto analogVoltageMin = static_cast<int>(std::lround((Configurations::batteryVoltageMin - 1) * 1000));
 
         SECTION("return a value between 0 and 100")
         {
@@ -142,7 +142,7 @@ TEST_CASE("PowerManagerService", "[utils]")
         {
             const auto toMilliVolts = [](const double adcValue)
             {
-                return static_cast<unsigned long>(std::lround((Configurations::batteryVoltageMin + adcValue / 100 * (Configurations::batteryVoltageMax - Configurations::batteryVoltageMin)) * 1000));
+                return static_cast<int>(std::lround((Configurations::batteryVoltageMin + adcValue / 100 * (Configurations::batteryVoltageMax - Configurations::batteryVoltageMin)) * 1000));
             };
 
             mockArduino.Reset();
