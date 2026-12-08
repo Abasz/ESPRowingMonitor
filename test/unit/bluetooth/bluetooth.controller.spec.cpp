@@ -13,6 +13,7 @@
 
 #include "../include/Arduino.h"
 #include "../include/NimBLEDevice.h"
+#include "../include/esp_system.h"
 
 #include "../../../src/peripherals/bluetooth/ble-metrics.model.h"
 #include "../../../src/peripherals/bluetooth/ble-services/base-metrics.service.interface.h"
@@ -70,6 +71,7 @@ TEST_CASE("BluetoothController", "[peripheral]")
     Fake(Method(mockNimBLEServer, setPower));
     Fake(Method(mockNimBLEServer, setSecurityAuth));
     Fake(Method(mockNimBLEServer, start));
+    Fake(Method(mockNimBLEServer, sendServiceChangedIndication));
 
     When(Method(mockBatteryBleService, setup)).AlwaysReturn(&mockNimBLEService.get());
     When(Method(mockSettingsBleService, setup)).AlwaysReturn(&mockNimBLEService.get());
@@ -98,6 +100,8 @@ TEST_CASE("BluetoothController", "[peripheral]")
     When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn(serviceFlag);
 
     Fake(Method(mockOtaUpdaterService, begin));
+
+    When(Method(mockArduino, esp_reset_reason)).AlwaysReturn(ESP_RST_POWERON);
 
     BluetoothController bluetoothController(mockEEPROMService.get(), mockOtaUpdaterService.get(), mockSettingsBleService.get(), mockBatteryBleService.get(), mockDeviceInfoBleService.get(), mockOtaBleService.get(), mockBaseMetricsBleService.get(), mockExtendedMetricsBleService.get(), mockConnectionManagerCallbacks.get());
 
@@ -411,6 +415,34 @@ TEST_CASE("BluetoothController", "[peripheral]")
             bluetoothController.setup();
 
             Verify(Method(mockNimBLEServer, start)).Once();
+        }
+
+        SECTION("should indicate Service Changed after starting the server when restarted by software")
+        {
+            When(Method(mockArduino, esp_reset_reason)).AlwaysReturn(ESP_RST_SW);
+
+            bluetoothController.setup();
+
+            Verify(Method(mockNimBLEServer, start) + Method(mockNimBLEServer, sendServiceChangedIndication)).Once();
+        }
+
+        SECTION("should not indicate Service Changed when started by")
+        {
+            SECTION("power-on")
+            {
+                bluetoothController.setup();
+
+                Verify(Method(mockNimBLEServer, sendServiceChangedIndication)).Never();
+            }
+
+            SECTION("deep sleep wakeup")
+            {
+                When(Method(mockArduino, esp_reset_reason)).AlwaysReturn(ESP_RST_DEEPSLEEP);
+
+                bluetoothController.setup();
+
+                Verify(Method(mockNimBLEServer, sendServiceChangedIndication)).Never();
+            }
         }
 
         SECTION("should setup correct appearance when")

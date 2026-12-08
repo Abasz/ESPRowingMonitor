@@ -20,6 +20,8 @@ inline constexpr BaseType_t pdPASS = 1;
 struct portMUX_TYPE;
 // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
 enum esp_mac_type_t : unsigned char;
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
+enum esp_reset_reason_t : unsigned char;
 
 inline constexpr int FALLING = 0x02;
 inline constexpr int INPUT = 0x01;
@@ -77,6 +79,7 @@ public:
     virtual void vPortExitCriticalSafe(portMUX_TYPE *mux) = 0;
     virtual int esp_read_mac(unsigned char *mac, esp_mac_type_t type) = 0;
     virtual void esp_restart() = 0;
+    virtual esp_reset_reason_t esp_reset_reason() = 0;
 };
 
 extern fakeit::Mock<MockArduino> mockArduino;

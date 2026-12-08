@@ -5,6 +5,7 @@
 #include <string_view>
 #include <utility>
 
+#include "esp_system.h"
 #include "soc/gpio_num.h"
 
 #include "Arduino.h"
@@ -218,6 +219,12 @@ void BluetoothController::setupServices()
     Log.verboseln("Starting BLE Server");
 
     server->start();
+
+    if (esp_reset_reason() == ESP_RST_SW)
+    {
+        Log.verboseln("Indicating Service Changed to bonded clients after restart");
+        server->sendServiceChangedIndication();
+    }
 }
 
 void BluetoothController::setupAdvertisement(const std::string &deviceName) const

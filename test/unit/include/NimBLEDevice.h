@@ -181,6 +181,7 @@ public:
     virtual void setPower(int powerLevel) = 0;
     virtual void setSecurityAuth(bool bonding, bool middleProtection, bool secureConnection) = 0;
     virtual void advertiseOnDisconnect(bool restart) = 0;
+    virtual void sendServiceChangedIndication() = 0;
     void setCallbacks(NimBLEServerCallbacks *pCallbacks, const bool _deleteCallbacks = true)
     {
         callbacks = pCallbacks;
