@@ -131,7 +131,13 @@ Configurations::precision StrokeService::calculateRecoveryGoodnessOfFit() const
 
 void StrokeService::calculateDragCoefficient(Configurations::precision goodnessOfFit)
 {
-    const auto rawNewDragCoefficient = (recoveryDeltaTimes.slope() * machineSettings.flywheelInertia) / angularDisplacementPerImpulse;
+    const auto recoverySlope = recoveryDeltaTimes.slope();
+    if (recoverySlope >= 1)
+    {
+        return;
+    }
+
+    const auto rawNewDragCoefficient = -(machineSettings.flywheelInertia / angularDisplacementPerImpulse) * std::log1p(-recoverySlope);
 
     if (rawNewDragCoefficient > dragFactorSettings.upperDragFactorThreshold ||
         rawNewDragCoefficient < dragFactorSettings.lowerDragFactorThreshold)

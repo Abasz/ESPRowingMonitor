@@ -82,7 +82,7 @@ TEST_CASE("StrokeService")
 
             CHECK(rowingMetrics.strokeCount == 11);
             CHECK(rowingMetrics.lastStrokeTime == 26'217'932);
-            CHECK_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(9'230.74789692319063761, 0.0000001));
+            CHECK_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(9'235.75429732687371143, 0.0000001));
             CHECK(rowingMetrics.lastRevTime == 33'241'257);
         }
 
@@ -121,7 +121,7 @@ TEST_CASE("StrokeService")
 
             REQUIRE(rowingMetrics.strokeCount == 10);
             REQUIRE(rowingMetrics.lastStrokeTime == 26'678'792);
-            const auto expectedDistance = 9'713.4146901604726736;
+            const auto expectedDistance = 9'718.60412521780199313;
             REQUIRE_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(expectedDistance, 0.0000001));
             REQUIRE(rowingMetrics.lastRevTime == 36'691'429);
         }
@@ -163,8 +163,8 @@ TEST_CASE("StrokeService")
             const auto rowingMetrics = strokeService.getData();
 
             REQUIRE(rowingMetrics.strokeCount == 10);
-            REQUIRE(rowingMetrics.lastStrokeTime == 26'678'792);
-            REQUIRE_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(9'298.52873643809107307, 0.0000001));
+            REQUIRE(rowingMetrics.lastStrokeTime == 26'700'351);
+            REQUIRE_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(9'303.56648751914144668, 0.0000001));
             REQUIRE(rowingMetrics.lastRevTime == 33'706'297);
         }
 
@@ -207,7 +207,7 @@ TEST_CASE("StrokeService")
 
             REQUIRE(rowingMetrics.strokeCount == 10);
             REQUIRE(rowingMetrics.lastStrokeTime == 26'678'792);
-            REQUIRE_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(7'084.78850820065508742, 0.0000001));
+            REQUIRE_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(7'088.57396565496583207, 0.0000001));
             REQUIRE(rowingMetrics.lastRevTime == 33'706'297);
         }
     }
@@ -335,7 +335,7 @@ TEST_CASE("StrokeService")
         {
             REQUIRE(rowingMetrics.strokeCount == 10);
             REQUIRE(rowingMetrics.lastStrokeTime == 26'896'514);
-            const auto expectedDistance = 9'306.07625318930877256;
+            const auto expectedDistance = 9'311.04870335398663883;
             REQUIRE_THAT(rowingMetrics.distance, Catch::Matchers::WithinRel(expectedDistance, 0.0000001));
             REQUIRE(rowingMetrics.lastRevTime == 33'925'253);
         }
