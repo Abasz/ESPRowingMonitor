@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "./ble-metrics.model.h"
+#include "./ble-services/rsc.service.h"
 #include "./bluetooth.controller.interface.h"
 
 class IBaseMetricsBleService;
@@ -37,6 +38,10 @@ class BluetoothController final : public IBluetoothController
     unsigned int lastDeltaTimesBroadcastTime = 0UL;
 
     BleMetricsModel::BleMetricsData bleData = {};
+    RscSpeed rscSpeed;
+    bool isRsc = false;
+
+    void updateRunningSpeed();
 
     vector<unsigned long> bleDeltaTimes;
 

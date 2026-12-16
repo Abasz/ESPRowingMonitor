@@ -4,6 +4,7 @@
 #include "../callbacks/control-point.callbacks.h"
 #include "../callbacks/subscription-manager.callbacks.h"
 #include "./base-metrics.service.interface.h"
+#include "./rsc.service.h"
 
 class IEEPROMService;
 class ISettingsBleService;
@@ -13,6 +14,9 @@ class NimBLEService;
 
 class BaseMetricsBleService final : public IBaseMetricsBleService
 {
+    IEEPROMService &eepromService;
+    RscService rscService;
+    bool isRsc = false;
     ControlPointCallbacks controlPointCallbacks;
     SubscriptionManagerCallbacks connectionManager;
 
