@@ -1,4 +1,5 @@
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cmath>
@@ -9,6 +10,7 @@
 #include <utility>
 
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "fakeit.hpp"
 
 #include "../include/Arduino.h"
@@ -306,6 +308,48 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
         }
     }
 
+    SECTION("set running multiplier accepts little endian float and rejects invalid values")
+    {
+        const auto multiplier = GENERATE(0.1F, 1.0F, 1.5F, 5.0F, 0.0F, -1.0F, 5.1F, NAN, INFINITY);
+        const auto bits = std::bit_cast<unsigned int>(multiplier);
+        When(Method(mockControlPointCharacteristic, getValue)).Return({25, static_cast<unsigned char>(bits), static_cast<unsigned char>(bits >> 8), static_cast<unsigned char>(bits >> 16), static_cast<unsigned char>(bits >> 24)});
+        Fake(Method(mockEEPROMService, setRunningSpeedMultiplier));
+        controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+        const bool valid = std::isfinite(multiplier) && multiplier >= 0.1F && multiplier <= 5.0F;
+        const std::array<unsigned char, 3U> response{32, 25, static_cast<unsigned char>(valid ? 1 : 3)};
+        Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>)).Using(response)).Once();
+        if (valid)
+        {
+            Verify(Method(mockEEPROMService, setRunningSpeedMultiplier).Using(multiplier)).Once();
+            Verify(Method(mockSettingsBleService, broadcastSettings)).Once();
+        }
+        else
+        {
+            Verify(Method(mockEEPROMService, setRunningSpeedMultiplier)).Never();
+        }
+    }
+
+    SECTION("running multiplier command rejects malformed payloads")
+    {
+        When(Method(mockControlPointCharacteristic, getValue)).Return({25, 0, 0});
+        controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+        const std::array<unsigned char, 3U> response{32, 25, 3};
+        Verify(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const std::array<unsigned char, 3U>)).Using(response)).Once();
+        Verify(Method(mockEEPROMService, setRunningSpeedMultiplier)).Never();
+    }
+
+    SECTION("read running multiplier as little endian float")
+    {
+        When(Method(mockEEPROMService, getRunningSpeedMultiplier)).AlwaysReturn(1.5F);
+        std::array<unsigned char, 4U> value{};
+        When(OverloadedMethod(mockControlPointCharacteristic, setValue, void(const unsigned char *, size_t))).Do([&](const unsigned char *data, size_t length)
+                                                                                                                 {
+            REQUIRE(length == 4);
+            std::copy_n(data, length, value.begin()); });
+        controlPointCallback.onRead(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
+        REQUIRE(value == std::array<unsigned char, 4U>{0, 0, 0xC0, 0x3F});
+    }
+
     SECTION("handle ChangeBleService request")
     {
         SECTION("and when BLE service settings is invalid return InvalidParameter response")
@@ -315,7 +359,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
                 std::to_underlying(SettingsOpCodes::ChangeBleService),
                 std::to_underlying(ResponseOpCodes::InvalidParameter)};
 
-            When(Method(mockControlPointCharacteristic, getValue)).Return({std::to_underlying(SettingsOpCodes::ChangeBleService), 3});
+            When(Method(mockControlPointCharacteristic, getValue)).Return({std::to_underlying(SettingsOpCodes::ChangeBleService), 4});
 
             controlPointCallback.onWrite(&mockControlPointCharacteristic.get(), mockConnectionInfo.get());
 
@@ -350,7 +394,7 @@ TEST_CASE("ControlPointCallbacks onWrite method should", "[callbacks]")
                 std::to_underlying(SettingsOpCodes::ResponseCode),
                 std::to_underlying(SettingsOpCodes::ChangeBleService),
                 std::to_underlying(ResponseOpCodes::Successful)};
-            const auto expectedBleService = BleServiceFlag::FtmsService;
+            const auto expectedBleService = GENERATE(BleServiceFlag::CpsService, BleServiceFlag::CscService, BleServiceFlag::FtmsService, BleServiceFlag::RscService);
 
             When(Method(mockControlPointCharacteristic, getValue)).Return({std::to_underlying(SettingsOpCodes::ChangeBleService), std::to_underlying(expectedBleService)});
             Fake(Method(mockEEPROMService, setLogLevel));

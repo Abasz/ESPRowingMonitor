@@ -182,6 +182,7 @@ Uses Indicate and allow Write to change the settings. The structure corresponds 
     SetSensorSignalSettings = 22U,
     SetDragFactorSettings = 23U,
     SetStrokeDetectionSettings = 24U,
+    SetRunningSpeedMultiplier = 25U,
     RestartDevice = 31U,
 ```
 
@@ -292,3 +293,10 @@ Calling `Abort` will terminate and reset the current OTA process, without initia
 - the payload (MD5 hash byte array) is not a valid MD5 hash (i.e. not 16 bytes long) - response OpCode of `IncorrectFormat`
 - calculated MD5 hash based on received data does not match the received hash received as part of the `End` command - response OpCode of `ChecksumError`
 - unknown error occurred while installing the new firmware - response OpCode of `NotOk`
+
+
+### RSC configuration extension
+
+`ChangeBleService` (18 / `0x12`) accepts RSC mode ID 3 in addition to the existing CPS=0, CSC=1, FTMS=2. Switching still saves the mode and restarts the monitor.
+
+`SetRunningSpeedMultiplier` (25 / `0x19`) takes four little-endian IEEE-754 float32 bytes, finite and within 0.1–5.0 (default 1.0). It persists immediately and applies on the next RSC measurement. Read the current multiplier from the Read characteristic `23e3ad4b-5d5b-4c72-964f-2adbbf249a57` in Settings Service. Standard response codes apply; existing settings payload layouts are unchanged. A settings notification signals a change but does not contain the multiplier; reread its characteristic. See [RSC configuration examples and WebGUI follow-up](./rsc.md#configuration).

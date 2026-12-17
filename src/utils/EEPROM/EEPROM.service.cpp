@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 #include <limits>
 #include <string>
@@ -96,15 +97,30 @@ void EEPROMService::setLogToSdCard(const bool shouldLogToSdCard)
 void EEPROMService::setBleServiceFlag(const BleServiceFlag newServiceFlag)
 {
     const unsigned int intBleServiceFlag = std::to_underlying(newServiceFlag);
-    if (!isInBounds(intBleServiceFlag, 0U, 2U))
+    if (!isInBounds(intBleServiceFlag, 0U, 3U))
     {
-        Log.errorln("Invalid BLE Service setting, should be between 0 or 2");
+        Log.errorln("Invalid BLE Service setting, should be between 0 and 3");
 
         return;
     }
 
     bleServiceFlag = newServiceFlag;
     preferences.putUChar(bleServiceFlagAddress, intBleServiceFlag);
+}
+
+float EEPROMService::getRunningSpeedMultiplier() const
+{
+    return runningSpeedMultiplier;
+}
+
+void EEPROMService::setRunningSpeedMultiplier(const float multiplier)
+{
+    if (!std::isfinite(multiplier) || multiplier < 0.1F || multiplier > 5.0F)
+    {
+        return;
+    }
+    preferences.putFloat(runningSpeedMultiplierAddress, multiplier);
+    runningSpeedMultiplier = multiplier;
 }
 
 void EEPROMService::setMachineSettings(const RowerProfile::MachineSettings newMachineSettings)
@@ -377,6 +393,12 @@ bool EEPROMService::validateStrokePhaseDetectionSettings(const RowerProfile::Str
 
 void EEPROMService::initializeBaseSettings()
 {
+    runningSpeedMultiplier = preferences.getFloat(runningSpeedMultiplierAddress, 1.0F);
+    if (!std::isfinite(runningSpeedMultiplier) || runningSpeedMultiplier < 0.1F || runningSpeedMultiplier > 5.0F)
+    {
+        runningSpeedMultiplier = 1.0F;
+    }
+
     if (!preferences.isKey(logLevelAddress))
     {
         Log.infoln("Setting LogLevel to default");

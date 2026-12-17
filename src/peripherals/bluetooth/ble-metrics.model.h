@@ -21,6 +21,7 @@ namespace BleMetricsModel
         unsigned short previousStrokeCount;
         Configurations::precision avgStrokePower;
         Configurations::precision dragCoefficient;
+        double rowingSpeed = 0; // m/s, derived from the same distance/time as FTMS.
     };
 }
 

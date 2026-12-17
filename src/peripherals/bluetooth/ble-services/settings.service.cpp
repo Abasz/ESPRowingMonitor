@@ -33,6 +33,8 @@ NimBLEService *SettingsBleService::setup(NimBLEServer *const server)
     settingsCharacteristic = settingsService->createCharacteristic(std::string{CommonBleFlags::settingsUuid}, NIMBLE_PROPERTY::NOTIFY | NIMBLE_PROPERTY::READ);
     strokeSettingsCharacteristic = settingsService->createCharacteristic(std::string{CommonBleFlags::strokeDetectionSettingsUuid}, NIMBLE_PROPERTY::NOTIFY | NIMBLE_PROPERTY::READ);
 
+    settingsService->createCharacteristic(std::string{CommonBleFlags::runningSpeedMultiplierUuid}, NIMBLE_PROPERTY::READ)->setCallbacks(&callbacks);
+
     settingsCharacteristic->setValue(getSettings());
     strokeSettingsCharacteristic->setValue(getStrokeDetectionSettings());
 

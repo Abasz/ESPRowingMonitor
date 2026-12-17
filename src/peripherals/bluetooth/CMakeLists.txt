@@ -5,6 +5,7 @@ target_sources(
   INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/bluetooth.controller.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ble-services/base-metrics.service.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/ble-services/rsc.service.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ble-services/battery.service.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ble-services/device-info.service.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ble-services/extended-metrics.notifications.service.cpp

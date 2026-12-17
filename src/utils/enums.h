@@ -44,7 +44,8 @@ enum class BleServiceFlag : unsigned char
 {
     CpsService,
     CscService,
-    FtmsService
+    FtmsService,
+    RscService
 };
 
 enum class BaudRates : unsigned int

@@ -32,6 +32,7 @@ TEST_CASE("SettingsBleService", "[ble-service]")
     Mock<ISdCardService> mockSdCardService;
     Mock<NimBLECharacteristic> mockSettingsCharacteristic;
     Mock<NimBLECharacteristic> mockStrokeSettingsCharacteristic;
+    Mock<NimBLECharacteristic> mockRunningMultiplierCharacteristic;
     Mock<NimBLEService> mockSettingsService;
 
     const auto logToBluetooth = true;
@@ -107,6 +108,8 @@ TEST_CASE("SettingsBleService", "[ble-service]")
 
     Fake(OverloadedMethod(mockSettingsCharacteristic, setValue, void(const std::array<unsigned char, ISettingsBleService::settingsPayloadSize>)));
     Fake(OverloadedMethod(mockStrokeSettingsCharacteristic, setValue, void(const std::array<unsigned char, ISettingsBleService::strokeSettingsPayloadSize>)));
+    When(OverloadedMethod(mockSettingsService, createCharacteristic, NimBLECharacteristic * (const std::string, const unsigned int)).Using(CommonBleFlags::runningSpeedMultiplierUuid, Any())).AlwaysReturn(&mockRunningMultiplierCharacteristic.get());
+    Fake(Method(mockRunningMultiplierCharacteristic, setCallbacks));
     Fake(Method(mockSettingsCharacteristic, setCallbacks));
 
     When(Method(mockEEPROMService, getLogToBluetooth)).AlwaysReturn(logToBluetooth);

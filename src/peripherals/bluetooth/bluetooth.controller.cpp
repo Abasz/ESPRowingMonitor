@@ -46,6 +46,7 @@ BluetoothController::BluetoothController(IEEPROMService &_eepromService, IOtaUpd
 
 void BluetoothController::update()
 {
+    updateRunningSpeed();
     const auto now = millis();
     const unsigned int bleUpdateInterval = 1'000;
     if (now - lastMetricsBroadcastTime > bleUpdateInterval && !baseMetricsBleService.getClientIds().empty())
@@ -116,6 +117,10 @@ void BluetoothController::setupBleDevice()
 
             break;
 
+        case BleServiceFlag::RscService:
+            deviceName.append("RSC)");
+            break;
+
         case BleServiceFlag::FtmsService:
             deviceName.append("FTMS)");
 
@@ -143,6 +148,7 @@ void BluetoothController::setupBleDevice()
 
 void BluetoothController::setupServices()
 {
+    isRsc = eepromService.getBleServiceFlag() == BleServiceFlag::RscService;
     Log.verboseln("Setting up BLE Services");
     auto *const server = NimBLEDevice::getServer();
 
@@ -187,6 +193,11 @@ void BluetoothController::setupAdvertisement(const std::string &deviceName) cons
         pAdvertising->setAppearance(CSCSensorBleFlags::bleAppearanceCyclingSpeedCadence);
         pAdvertising->addServiceUUID(CSCSensorBleFlags::cyclingSpeedCadenceSvcUuid);
 
+        return;
+
+    case BleServiceFlag::RscService:
+        pAdvertising->setAppearance(RSCSensorBleFlags::bleAppearanceRunningWalkingSensor);
+        pAdvertising->addServiceUUID(RSCSensorBleFlags::runningSpeedCadenceSvcUuid);
         return;
 
     case BleServiceFlag::FtmsService:
@@ -248,6 +259,8 @@ void BluetoothController::notifyNewMetrics(const RowingDataModels::RowingMetrics
         .dragCoefficient = data.dragCoefficient,
     };
 
+    updateRunningSpeed();
+
     if constexpr (Configurations::hasExtendedBleMetrics)
     {
         const auto isHandleForcesSubscribed = !extendedMetricsBleService.getHandleForcesClientIds().empty();
@@ -281,4 +294,13 @@ void BluetoothController::flushBleDeltaTimes(const unsigned short mtu = 512U)
     bleDeltaTimes.swap(clear);
 
     lastDeltaTimesBroadcastTime = millis();
+}
+
+void BluetoothController::updateRunningSpeed()
+{
+    if (isRsc)
+    {
+        const auto timeoutMs = eepromService.getSensorSignalSettings().rowingStoppedThresholdPeriod / 1000U;
+        bleData.rowingSpeed = rscSpeed.updateSpeed(bleData.distance, bleData.revTime, millis(), timeoutMs);
+    }
 }

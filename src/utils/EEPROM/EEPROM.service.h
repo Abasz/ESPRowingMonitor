@@ -45,6 +45,9 @@ class EEPROMService final : public IEEPROMService
     ArduinoLogLevel logLevel = Configurations::defaultLogLevel;
     bool logToBluetooth = Configurations::enableBluetoothDeltaTimeLogging;
     bool logToSdCard = false;
+    float runningSpeedMultiplier = 1.0F;
+    static constexpr const char *runningSpeedMultiplierAddress = "runSpeedMult";
+
     BleServiceFlag bleServiceFlag = Configurations::defaultBleServiceFlag;
 
     float flywheelInertia = RowerProfile::Defaults::flywheelInertia;
@@ -85,6 +88,8 @@ public:
     void setLogToBluetooth(bool shouldLogToBluetooth) override;
     void setLogToSdCard(bool shouldLogToSdCard) override;
     void setBleServiceFlag(BleServiceFlag newServiceFlag) override;
+    void setRunningSpeedMultiplier(float multiplier) override;
+    [[nodiscard]] float getRunningSpeedMultiplier() const override;
 
     void setMachineSettings(RowerProfile::MachineSettings newMachineSettings) override;
     void setSensorSignalSettings(RowerProfile::SensorSignalSettings newSensorSignalSettings) override;

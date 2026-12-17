@@ -100,6 +100,54 @@ TEST_CASE("BluetoothController", "[peripheral]")
 
     BluetoothController bluetoothController(mockEEPROMService.get(), mockOtaUpdaterService.get(), mockSettingsBleService.get(), mockBatteryBleService.get(), mockDeviceInfoBleService.get(), mockOtaBleService.get(), mockBaseMetricsBleService.get(), mockExtendedMetricsBleService.get(), mockConnectionManagerCallbacks.get());
 
+    SECTION("RSC advertises and tracks speed while disconnected, recovery and inactivity")
+    {
+        unsigned int now = 0;
+        When(Method(mockArduino, millis)).AlwaysDo([&]()
+                                                   { return now; });
+        When(Method(mockEEPROMService, getBleServiceFlag)).AlwaysReturn(BleServiceFlag::RscService);
+        When(Method(mockEEPROMService, getSensorSignalSettings)).AlwaysReturn({
+            .rotationDebounceTimeMin = 100,
+            .rowingStoppedThresholdPeriod = 5'000'000,
+        });
+        bluetoothController.setup();
+        Verify(Method(mockBaseMetricsBleService, setup).Using(&mockNimBLEServer.get(), BleServiceFlag::RscService)).Once();
+        Verify(Method(mockNimBLEAdvertising, addServiceUUID).Using(0x1814)).Once();
+        Verify(Method(mockSettingsBleService, setup)).Once(); // WebGUI service remains available
+        RowingDataModels::RowingMetrics data{};
+        bluetoothController.notifyNewMetrics(data);
+        now = 3000;
+        data.distance = 1000;
+        data.lastRevTime = 3'000'000;
+        bluetoothController.notifyNewMetrics(data); // no subscribers
+        double speed = -1;
+        unsigned int broadcasts = 0;
+        When(Method(mockBaseMetricsBleService, broadcastBaseMetrics)).AlwaysDo([&](const BleMetricsModel::BleMetricsData &metrics)
+                                                                               {
+            speed = metrics.rowingSpeed;
+            ++broadcasts; });
+        When(Method(mockBaseMetricsBleService, getClientIds)).AlwaysReturnValCapt({0});
+        now = 4001;
+        bluetoothController.update();
+        REQUIRE(speed > 3.33);
+        REQUIRE(speed < 3.34);
+        now = 8000;
+        bluetoothController.update();
+        REQUIRE(speed == 0);
+        now = 9001;
+        bluetoothController.update();
+        REQUIRE(speed == 0);
+        REQUIRE(broadcasts == 3);
+        When(Method(mockBaseMetricsBleService, getClientIds)).AlwaysReturn(emptyClientIds);
+        now = 10002;
+        bluetoothController.update();
+        When(Method(mockBaseMetricsBleService, getClientIds)).AlwaysReturnValCapt({0});
+        now = 11003;
+        bluetoothController.update();
+        REQUIRE(speed == 0);
+        REQUIRE(broadcasts == 4);
+    }
+
     SECTION("update method")
     {
         const auto expectedDeltaTime = 10'000;

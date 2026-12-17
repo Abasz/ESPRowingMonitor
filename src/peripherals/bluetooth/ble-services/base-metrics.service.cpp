@@ -9,6 +9,7 @@
 
 #include "./base-metrics.service.h"
 
+#include "../../../utils/EEPROM/EEPROM.service.interface.h"
 #include "../../../utils/enums.h"
 #include "../../../utils/macros.h"
 #include "../ble-metrics.model.h"
@@ -18,7 +19,7 @@
 
 using std::array;
 
-BaseMetricsBleService::BaseMetricsBleService(ISettingsBleService &_settingsBleService, IEEPROMService &_eepromService) : controlPointCallbacks(_settingsBleService, _eepromService)
+BaseMetricsBleService::BaseMetricsBleService(ISettingsBleService &_settingsBleService, IEEPROMService &_eepromService) : eepromService(_eepromService), controlPointCallbacks(_settingsBleService, _eepromService)
 {
     broadcastTask = [](void *)
     {
@@ -29,8 +30,12 @@ BaseMetricsBleService::BaseMetricsBleService(ISettingsBleService &_settingsBleSe
 NimBLEService *BaseMetricsBleService::setup(NimBLEServer *const server, const BleServiceFlag bleServiceFlag)
 {
 
+    isRsc = bleServiceFlag == BleServiceFlag::RscService;
     switch (bleServiceFlag)
     {
+    case BleServiceFlag::RscService:
+        return rscService.setup(server, &connectionManager);
+
     case BleServiceFlag::CscService:
         broadcastTask = cscTask;
 
@@ -52,6 +57,12 @@ NimBLEService *BaseMetricsBleService::setup(NimBLEServer *const server, const Bl
 
 void BaseMetricsBleService::broadcastBaseMetrics(const BleMetricsModel::BleMetricsData &data)
 {
+    if (isRsc)
+    {
+        rscService.broadcast(data, eepromService.getRunningSpeedMultiplier());
+        return;
+    }
+
     ASSERT_SETUP_CALLED(parameters.characteristic);
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

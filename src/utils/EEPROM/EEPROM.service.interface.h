@@ -16,6 +16,8 @@ public:
     virtual void setLogToBluetooth(bool shouldLogToBluetooth) = 0;
     virtual void setLogToSdCard(bool shouldLogToSdCard) = 0;
     virtual void setBleServiceFlag(BleServiceFlag newServiceFlag) = 0;
+    virtual void setRunningSpeedMultiplier(float multiplier) = 0;
+    [[nodiscard]] virtual float getRunningSpeedMultiplier() const = 0;
 
     virtual void setMachineSettings(RowerProfile::MachineSettings newMachineSettings) = 0;
     virtual void setSensorSignalSettings(RowerProfile::SensorSignalSettings newSensorSignalSettings) = 0;

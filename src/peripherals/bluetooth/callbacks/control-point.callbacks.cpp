@@ -1,4 +1,6 @@
 #include <array>
+#include <bit>
+#include <cmath>
 #include <cstring>
 #include <ranges>
 #include <string>
@@ -39,6 +41,18 @@ namespace
 
 ControlPointCallbacks::ControlPointCallbacks(ISettingsBleService &_settingsBleService, IEEPROMService &_eepromService) : settingsBleService(_settingsBleService), eepromService(_eepromService)
 {
+}
+
+void ControlPointCallbacks::onRead(NimBLECharacteristic *const pCharacteristic, [[maybe_unused]] NimBLEConnInfo &connInfo)
+{
+    const auto bits = std::bit_cast<unsigned int>(eepromService.getRunningSpeedMultiplier());
+    const array<unsigned char, 4U> value = {
+        static_cast<unsigned char>(bits),
+        static_cast<unsigned char>(bits >> 8U),
+        static_cast<unsigned char>(bits >> 16U),
+        static_cast<unsigned char>(bits >> 24U),
+    };
+    pCharacteristic->setValue(value.data(), value.size());
 }
 
 void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic, [[maybe_unused]] NimBLEConnInfo &connInfo)
@@ -93,7 +107,7 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
         Log.infoln("Change BLE Service");
 
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-        if (message.size() != 2 || !isInBounds(static_cast<unsigned int>(message[1]), 0U, 2U))
+        if (message.size() != 2 || !isInBounds(static_cast<unsigned int>(message[1]), 0U, 3U))
         {
             pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, ResponseOpCodes::InvalidParameter));
 
@@ -144,6 +158,29 @@ void ControlPointCallbacks::onWrite(NimBLECharacteristic *const pCharacteristic,
     {
         Log.infoln("Change Stroke Detection Settings");
         pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, processStrokeDetectionSettingsChange(message)));
+    }
+    break;
+
+    case SettingsOpCodes::SetRunningSpeedMultiplier:
+    {
+        if (message.size() != 5)
+        {
+            pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, ResponseOpCodes::InvalidParameter));
+            break;
+        }
+        const auto bits = static_cast<unsigned int>(message[1]) |
+                          (static_cast<unsigned int>(message[2]) << 8U) |
+                          (static_cast<unsigned int>(message[3]) << 16U) |
+                          (static_cast<unsigned int>(message[4]) << 24U);
+        const auto multiplier = std::bit_cast<float>(bits);
+        if (!std::isfinite(multiplier) || multiplier < 0.1F || multiplier > 5.0F)
+        {
+            pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, ResponseOpCodes::InvalidParameter));
+            break;
+        }
+        eepromService.setRunningSpeedMultiplier(multiplier);
+        settingsBleService.broadcastSettings();
+        pCharacteristic->setValue(makeResponse(SettingsOpCodes::ResponseCode, opCode, ResponseOpCodes::Successful));
     }
     break;
 
@@ -261,6 +298,10 @@ void ControlPointCallbacks::processBleServiceChange(const NimBLEAttValue &messag
 
     case BleServiceFlag::CscService:
         flagString = "CSC";
+        break;
+
+    case BleServiceFlag::RscService:
+        flagString = "RSC";
         break;
 
     case BleServiceFlag::FtmsService:

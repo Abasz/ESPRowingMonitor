@@ -83,11 +83,14 @@ ESP Rowing Monitor provides a BLE interface to get the data and metrics it measu
 
 It supports dual BLE connections, allowing simultaneous use of two clients, e.g. a smartwatch and the [WebGUI](https://abasz.github.io/ESPRowingMonitor-WebGUI/) or other compatible apps (like Kinomap, EXR, etc.).
 
-ESP Rowing Monitor supports three standard BLE profiles that allows it to be connected to smart watches and 3rd party apps and smart watches (fully compliant with BLE standards):
+ESP Rowing Monitor supports four standard BLE service modes for smartwatches and third-party apps:
 
 1. Cycling Speed and Cadence Sensor profile
 2. Power Meter Sensor profile
 3. Fitness Machine Rowing profile (currently experimental)
+4. Running Speed and Cadence (RSC), a virtual footpod intended for Zwift Running (hardware interoperability pending)
+
+See [RSC / Zwift Running](docs/rsc.md) for mode selection, speed multiplier, virtual cadence, limitations and manual validation.
 
 For further details how to set these up devices connected under Cycling Speed and Cadence profile or Power Meter profile please read the [features section](docs/features.md#bluetooth).
 

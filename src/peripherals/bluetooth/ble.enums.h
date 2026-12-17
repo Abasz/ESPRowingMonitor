@@ -36,6 +36,7 @@ enum class SettingsOpCodes : unsigned char
     SetSensorSignalSettings = 22U,
     SetDragFactorSettings = 23U,
     SetStrokeDetectionSettings = 24U,
+    SetRunningSpeedMultiplier = 25U,
     RestartDevice = 31U,
     ResponseCode = 32U,
     ResponseCodeFtms = 128U,
@@ -66,6 +67,18 @@ enum class OtaRequestOpCodes : unsigned char
     Package,
     End,
     Abort,
+};
+
+class RSCSensorBleFlags
+{
+public:
+    RSCSensorBleFlags() = delete;
+
+    static constexpr unsigned short runningSpeedCadenceSvcUuid = 0x1814;
+    static constexpr unsigned short rscMeasurementUuid = 0x2A53;
+    static constexpr unsigned short rscFeatureUuid = 0x2A54;
+    static constexpr unsigned short rscFeaturesFlag = 0;
+    static constexpr unsigned short bleAppearanceRunningWalkingSensor = 0x0440;
 };
 
 class SensorLocations
@@ -298,6 +311,7 @@ public:
     static constexpr std::string_view settingsServiceUuid = "56892de1-7068-4b5a-acaa-473d97b02206";
     static constexpr std::string_view settingsUuid = "54e15528-73b5-4905-9481-89e5184a3364";
     static constexpr std::string_view strokeDetectionSettingsUuid = "5d9c04cd-dcec-4551-8169-8c81f14d9d9d";
+    static constexpr std::string_view runningSpeedMultiplierUuid = "23e3ad4b-5d5b-4c72-964f-2adbbf249a57";
     static constexpr std::string_view settingsControlPointUuid = "51ba0a00-8853-477c-bf43-6a09c36aac9f";
 
     static constexpr std::string_view extendedMetricsServiceUuid = "a72a5762-803b-421d-a759-f0314153da97";
