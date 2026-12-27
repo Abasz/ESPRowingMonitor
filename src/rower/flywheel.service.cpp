@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "driver/gpio.h"
 #include "ArduinoLog.h"
 
 #include "globals.h"
@@ -21,7 +22,9 @@ void FlywheelService::setup(const RowerProfile::MachineSettings machineSettings,
     rotationDebounceTimeMin = sensorSignalSettings.rotationDebounceTimeMin;
 #endif
 
-    pinMode(Configurations::sensorPinNumber, INPUT_PULLUP);
+    // Input-only GPIOs (e.g., ESP32 GPIO 34-39) have no internal pull-up and require an external resistor.
+    const auto sensorPinMode = GPIO_IS_VALID_OUTPUT_GPIO(Configurations::sensorPinNumber) ? INPUT_PULLUP : INPUT;
+    pinMode(Configurations::sensorPinNumber, sensorPinMode);
     Log.verboseln("Attach interrupt");
     attachRotationInterrupt();
 }

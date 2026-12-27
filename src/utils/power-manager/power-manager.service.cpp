@@ -57,7 +57,8 @@ void PowerManagerService::goToSleep() const
 
     if constexpr (Configurations::hasWakeupPinNumber)
     {
-        pinMode(Configurations::wakeupPinNumber, INPUT_PULLUP);
+        const auto wakeupPinMode = GPIO_IS_VALID_OUTPUT_GPIO(Configurations::wakeupPinNumber) ? INPUT_PULLUP : INPUT;
+        pinMode(Configurations::wakeupPinNumber, wakeupPinMode);
     }
 
     if constexpr (Configurations::hasSensorOnSwitchPinNumber)
@@ -73,7 +74,10 @@ void PowerManagerService::goToSleep() const
     Log.verboseln("Wake up pin status: %s", pinState == HIGH ? "HIGH" : "LOW");
 
     esp_sleep_enable_ext0_wakeup(wakeupPin, pinState == HIGH ? LOW : HIGH);
-    rtc_gpio_pullup_en(wakeupPin);
+    if (GPIO_IS_VALID_OUTPUT_GPIO(wakeupPin))
+    {
+        rtc_gpio_pullup_en(wakeupPin);
+    }
 
     Log.infoln("Going to sleep mode");
     ledService.clear();

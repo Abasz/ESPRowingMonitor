@@ -102,6 +102,7 @@ test/calibration/**/output/*
 !src/profiles/firebeetle2-s3.board-profile.h
 !src/profiles/esp32s3-zero.board-profile.h
 !src/profiles/esp32s3-super-mini.board-profile.h
+!src/profiles/e32r28t.board-profile.h
 
 #Rowers
 !src/profiles/dynamic.rower-profile.h
@@ -111,3 +112,4 @@ test/calibration/**/output/*
 !src/profiles/oldDanube.rower-profile.h
 !src/profiles/oldDanubeCompact.rower-profile.h
 !src/profiles/kettlerStroker.rower-profile.h
+!src/profiles/waterrowerA1.rower-profile.h
