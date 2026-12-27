@@ -393,10 +393,10 @@ bool EEPROMService::validateStrokePhaseDetectionSettings(const RowerProfile::Str
 
 void EEPROMService::initializeBaseSettings()
 {
-    runningSpeedMultiplier = preferences.getFloat(runningSpeedMultiplierAddress, 1.0F);
+    runningSpeedMultiplier = preferences.getFloat(runningSpeedMultiplierAddress, defaultRunningSpeedMultiplier);
     if (!std::isfinite(runningSpeedMultiplier) || runningSpeedMultiplier < 0.1F || runningSpeedMultiplier > 5.0F)
     {
-        runningSpeedMultiplier = 1.0F;
+        runningSpeedMultiplier = defaultRunningSpeedMultiplier;
     }
 
     if (!preferences.isKey(logLevelAddress))

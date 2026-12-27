@@ -12,6 +12,19 @@ class NimBLEService;
 // Tracks current rowing speed independently of BLE subscriptions.
 class RscSpeed
 {
+    struct SpeedSample
+    {
+        double distance;
+        unsigned long long revTime;
+    };
+    static constexpr unsigned long long smoothingPeriod = 6'000'000;
+    std::array<SpeedSample, 32U> samples{};
+    unsigned int sampleBegin = 0;
+    unsigned int sampleCount = 0;
+
+    void resetSamples(double distance, unsigned long long revTime);
+    double smoothSpeed(double distance, unsigned long long revTime);
+
     bool initialized = false;
     double previousDistance = 0;
     unsigned long long previousRevTime = 0;

@@ -66,7 +66,7 @@ TEST_CASE("EEPROMService", "[utils]")
         When(Method(mockPreferences, getUChar).Using(StrEq(logLevelAddress), std::to_underlying(Configurations::defaultLogLevel))).Return(std::to_underlying(Configurations::defaultLogLevel));
         When(Method(mockPreferences, getUChar).Using(StrEq(bleServiceAddress), std::to_underlying(Configurations::defaultBleServiceFlag))).Return(std::to_underlying(Configurations::defaultBleServiceFlag));
         const auto savedMultiplier = GENERATE(1.0F, 1.5F, 0.0F, 5.1F, NAN, INFINITY);
-        When(Method(mockPreferences, getFloat).Using(StrEq("runSpeedMult"), 1.0F)).Return(savedMultiplier);
+        When(Method(mockPreferences, getFloat).Using(StrEq("runSpeedMult"), 0.75F)).Return(savedMultiplier);
         When(Method(mockPreferences, getFloat).Using(StrEq(flywheelInertiaAddress), RowerProfile::Defaults::flywheelInertia)).Return(RowerProfile::Defaults::flywheelInertia);
         When(Method(mockPreferences, getFloat).Using(StrEq(concept2MagicNumberAddress), RowerProfile::Defaults::concept2MagicNumber)).Return(RowerProfile::Defaults::concept2MagicNumber);
         When(Method(mockPreferences, getUChar).Using(StrEq(impulsesPerRevolutionAddress), RowerProfile::Defaults::impulsesPerRevolution)).Return(RowerProfile::Defaults::impulsesPerRevolution);
@@ -89,7 +89,8 @@ TEST_CASE("EEPROMService", "[utils]")
 
         EEPROMService eepromService(mockPreferences.get());
         eepromService.setup();
-        REQUIRE(eepromService.getRunningSpeedMultiplier() == (savedMultiplier == 1.5F ? 1.5F : 1.0F));
+        REQUIRE(eepromService.getRunningSpeedMultiplier() == (savedMultiplier == 1.5F ? 1.5F : savedMultiplier == 1.0F ? 1.0F
+                                                                                                                       : 0.75F));
 
         SECTION("should start EEPROM")
         {

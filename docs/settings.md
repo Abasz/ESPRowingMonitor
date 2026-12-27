@@ -50,7 +50,7 @@ enum class BleServiceFlag : unsigned char
 
 #### Running speed multiplier (RSC)
 
-The persistent `runningSpeedMultiplier` scales calculated rowing speed for the RSC virtual footpod. Default 1.0; finite range 0.1–5.0. It can be changed through Settings Control Point command 25 without restarting or enabling machine runtime settings. RSC uses mode ID 3 (`BleServiceFlag::RscService`); CPS/CSC/FTMS remain 0/1/2. See [RSC configuration and validation](./rsc.md).
+The persistent `runningSpeedMultiplier` scales calculated rowing speed for the RSC virtual footpod. Default 0.75; finite range 0.1–5.0. RSC speed is averaged across a six-second window to reduce drive/recovery swings. It can be changed through Settings Control Point command 25 without restarting or enabling machine runtime settings. RSC uses mode ID 3 (`BleServiceFlag::RscService`); CPS/CSC/FTMS remain 0/1/2. See [RSC configuration and validation](./rsc.md).
 
 #### HAS_BLE_EXTENDED_METRICS
 

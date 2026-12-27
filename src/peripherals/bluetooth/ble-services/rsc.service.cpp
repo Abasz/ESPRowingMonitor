@@ -44,6 +44,41 @@ std::array<unsigned char, 4U> RscService::runningMeasurement(const double speed,
     return encode(runningSpeed, cadence);
 }
 
+void RscSpeed::resetSamples(const double distance, const unsigned long long revTime)
+{
+    sampleBegin = 0;
+    sampleCount = 1;
+    samples[0] = {distance, revTime};
+}
+
+double RscSpeed::smoothSpeed(const double distance, const unsigned long long revTime)
+{
+    if (sampleCount == samples.size())
+    {
+        sampleBegin = (sampleBegin + 1U) % samples.size();
+        --sampleCount;
+    }
+    samples[(sampleBegin + sampleCount) % samples.size()] = {distance, revTime};
+    ++sampleCount;
+
+    const auto cutoff = revTime > smoothingPeriod ? revTime - smoothingPeriod : 0;
+    // Keep one sample before the window boundary to interpolate irregular updates.
+    while (sampleCount > 2U && samples[(sampleBegin + 1U) % samples.size()].revTime <= cutoff)
+    {
+        sampleBegin = (sampleBegin + 1U) % samples.size();
+        --sampleCount;
+    }
+    auto start = samples[sampleBegin];
+    if (start.revTime < cutoff)
+    {
+        const auto next = samples[(sampleBegin + 1U) % samples.size()];
+        const auto fraction = static_cast<double>(cutoff - start.revTime) / static_cast<double>(next.revTime - start.revTime);
+        start.distance += (next.distance - start.distance) * fraction;
+        start.revTime = cutoff;
+    }
+    return (distance - start.distance) * 10000.0 / static_cast<double>(revTime - start.revTime);
+}
+
 double RscSpeed::updateSpeed(const double distance, const unsigned long long revTime, const unsigned int now, const unsigned int inactivityTimeoutMs)
 {
     if (!std::isfinite(distance) || distance < 0)
@@ -56,12 +91,13 @@ double RscSpeed::updateSpeed(const double distance, const unsigned long long rev
     if (!initialized || distance < previousDistance || revTime < previousRevTime)
     {
         initialized = true;
+        resetSamples(distance, revTime);
         rowingSpeed = 0;
         lastProgressTime = now;
     }
     else if (distance > previousDistance && revTime > previousRevTime)
     {
-        rowingSpeed = (distance - previousDistance) * 10000.0 / static_cast<double>(revTime - previousRevTime);
+        rowingSpeed = smoothSpeed(distance, revTime);
         lastProgressTime = now;
     }
 
@@ -71,6 +107,7 @@ double RscSpeed::updateSpeed(const double distance, const unsigned long long rev
     // Duplicate samples during recovery preserve speed until this timeout.
     if (now - lastProgressTime >= inactivityTimeoutMs)
     {
+        resetSamples(distance, revTime);
         rowingSpeed = 0;
     }
     return rowingSpeed;

@@ -45,7 +45,8 @@ class EEPROMService final : public IEEPROMService
     ArduinoLogLevel logLevel = Configurations::defaultLogLevel;
     bool logToBluetooth = Configurations::enableBluetoothDeltaTimeLogging;
     bool logToSdCard = false;
-    float runningSpeedMultiplier = 1.0F;
+    static constexpr float defaultRunningSpeedMultiplier = 0.75F;
+    float runningSpeedMultiplier = defaultRunningSpeedMultiplier;
     static constexpr const char *runningSpeedMultiplierAddress = "runSpeedMult";
 
     BleServiceFlag bleServiceFlag = Configurations::defaultBleServiceFlag;

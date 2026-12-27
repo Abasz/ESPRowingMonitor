@@ -57,6 +57,39 @@ TEST_CASE("RSC speed uses rowing distance and preserves recovery until inactivit
     REQUIRE(speed.updateSpeed(-1, 0, 15000, timeout) == 0);
 }
 
+TEST_CASE("RSC speed averages complete strokes over six seconds", "[rsc]")
+{
+    RscSpeed speed;
+    double distance = 0;
+    speed.updateSpeed(0, 0, 0, 7000);
+    // A three-second stroke: 4 m/s drive, 3 m/s transition, 2 m/s recovery.
+    for (unsigned int second = 1; second <= 30; ++second)
+    {
+        distance += second % 3 == 1 ? 400 : second % 3 == 2 ? 300
+                                                            : 200;
+        const auto average = speed.updateSpeed(distance, second * 1'000'000ULL, second * 1000, 7000);
+        if (second >= 6)
+        {
+            REQUIRE(average == Catch::Approx(3.0));
+        }
+    }
+    // Stops still bypass smoothing, then a new workout cannot inherit old speed.
+    REQUIRE(speed.updateSpeed(distance, 30'000'000, 37000, 7000) == 0);
+    REQUIRE(speed.updateSpeed(distance + 200, 31'000'000, 38000, 7000) == Catch::Approx(2.0));
+}
+
+TEST_CASE("RSC smoothing weights irregular sample durations and expires old speed", "[rsc]")
+{
+    RscSpeed speed;
+    speed.updateSpeed(0, 0, 0, 10000);
+    REQUIRE(speed.updateSpeed(400, 1'000'000, 1000, 10000) == Catch::Approx(4.0));
+    REQUIRE(speed.updateSpeed(900, 3'000'000, 3000, 10000) == Catch::Approx(3.0));
+    REQUIRE(speed.updateSpeed(3000, 10'000'000, 10000, 10000) == Catch::Approx(3.0));
+    REQUIRE(speed.updateSpeed(3600, 16'000'000, 16000, 10000) == Catch::Approx(1.0));
+    REQUIRE(speed.updateSpeed(0, 0, 17000, 10000) == 0);
+    REQUIRE(speed.updateSpeed(200, 1'000'000, 18000, 10000) == Catch::Approx(2.0));
+}
+
 TEST_CASE("RSC inactivity handles millis wraparound", "[rsc]")
 {
     RscSpeed speed;
@@ -112,7 +145,7 @@ TEST_CASE("RSC configuration preserves existing mode identifiers and validates m
     When(Method(preferences, putUChar)).AlwaysReturn(1);
     When(Method(preferences, putFloat)).AlwaysReturn(1);
     EEPROMService eeprom(preferences.get());
-    REQUIRE(eeprom.getRunningSpeedMultiplier() == 1.0F);
+    REQUIRE(eeprom.getRunningSpeedMultiplier() == 0.75F);
     eeprom.setBleServiceFlag(BleServiceFlag::RscService);
     REQUIRE(eeprom.getBleServiceFlag() == BleServiceFlag::RscService);
     Verify(Method(preferences, putUChar).Using(StrEq("bleService"), 3)).Once();
