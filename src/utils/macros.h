@@ -245,6 +245,10 @@ consteval std::string_view getHardwareRevision()
 // NOLINTEND(cppcoreguidelines-macro-to-enum)
 
 // Sanity checks and validations
+#if !SOC_MCPWM_SUPPORTED || SOC_MCPWM_CAPTURE_CLK_FROM_GROUP || !SOC_PM_SUPPORT_EXT0_WAKEUP
+    #error "Unsupported chip: ESP Rowing Monitor runs only on the ESP32 and the ESP32-S3, because impulse timing needs an MCPWM capture unit clocked from the APB clock and deep sleep needs EXT0 wakeup. Please see docs/installation.md#supported-chips for further information"
+#endif
+
 static_assert(SUPPORT_SD_CARD_LOGGING == false || (SUPPORT_SD_CARD_LOGGING == true && SD_CARD_CHIP_SELECT_PIN != GPIO_NUM_NC), "SD Card chip select pin is not provided. Please define 'SD_CARD_CHIP_SELECT_PIN' with the GPIO to which chip select is connected");
 
 static_assert(ROTATION_DEBOUNCE_TIME_MIN > 0, "ROTATION_DEBOUNCE_TIME_MIN should be at least 1 millisecond");

@@ -11,7 +11,7 @@ For custom boards, the firmware needs to be compiled locally. ESP Rowing Monitor
 
 For Linux systems, an install script (`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Abasz/ESPRowingMonitor/refs/heads/master/tools/install.sh)"`) that downloads the code and dependencies and an interactive auto compiler script are provided. These guide the user through installation and compilation (see more details [below](#auto-compiler)). On Windows, PlatformIO and optionally VS Code need to be installed manually. There are several tutorials on YouTube as well as on the [PlatformIO main page](https://platformio.org/).
 
-If a board that is not specifically [supported](#other-already-supported-boards) is used, the `platformio.ini` file needs the exact board name. There is a [list](https://docs.platformio.org/en/latest/boards/index.html#espressif-32) on the PlatformIO website. A dual-core ESP32 module is recommended for best performance, especially when using extended BLE metrics, OTA updates, or SD-card logging. Also setting or deleting the flash size may be necessary if it is not 4MB.
+If a board with a [supported chip](#supported-chips) but without its own [board profile](#other-already-supported-boards) is used, the `platformio.ini` file needs the exact board name. There is a [list](https://docs.platformio.org/en/latest/boards/index.html#espressif-32) on the PlatformIO website. A dual-core ESP32 module is recommended for best performance, especially when using extended BLE metrics, OTA updates, or SD-card logging. Also setting or deleting the flash size may be necessary if it is not 4MB.
 
 Once `platformio.ini` is set up, uploading can be performed with the VS Code PlatformIO extension or by running `platformio run -t upload` after connecting the board via USB.
 
@@ -44,7 +44,13 @@ Please see the dedicated [OTA page](./custom-ble-services.md#over-the-air-update
 
 ## Circuit
 
-Basically any ESP32 development board can be used, but this project was developed and tested on the [FireBeetle 2 ESP32-E Dev Board](https://www.dfrobot.com/product-2231.html), [Lolin S3 Mini Board](https://www.wemos.cc/en/latest/s3/s3_mini.html) as well as on the [FireBeetle 2 ESP-S3 (N4)](https://www.dfrobot.com/product-2836.html) and [Waveshare ESP32-S3-Zero](https://www.waveshare.com/wiki/ESP32-S3-Zero) (as part of the OldDanube kayak ergometer development).
+### Supported chips
+
+Only boards with an **ESP32** or **ESP32-S3** chip are supported. The other members of the ESP32 family (e.g. ESP32-S2, ESP32-C3, ESP32-C6, ESP32-H2 or ESP32-P4) are not supported, because the firmware relies on the impulse timing and deep sleep wakeup hardware of these two chips, which the others lack or implement differently. The firmware does not compile for the other chips.
+
+Any development board with one of the two supported chips can be used, but this project was developed and tested on the [FireBeetle 2 ESP32-E Dev Board](https://www.dfrobot.com/product-2231.html), [Lolin S3 Mini Board](https://www.wemos.cc/en/latest/s3/s3_mini.html) as well as on the [FireBeetle 2 ESP-S3 (N4)](https://www.dfrobot.com/product-2836.html) and [Waveshare ESP32-S3-Zero](https://www.waveshare.com/wiki/ESP32-S3-Zero) (as part of the OldDanube kayak ergometer development).
+
+### Board profiles
 
 As of version 5, a more flexible board and rower settings scheme is used that does not require keeping changes in separate branches. Board-specific settings such as sensor pin, LED pin, wake-up pin, and battery ADC pin can be set in `src/profiles`. Please see the [Settings](./settings.md) page for more details.
 

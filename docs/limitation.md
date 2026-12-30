@@ -2,6 +2,10 @@
 
 The ESP Rowing Monitor has several limitations that users should be aware of.
 
+## Supported chips
+
+Only the ESP32 and the ESP32-S3 chips are supported. Other members of the ESP32 family (e.g. ESP32-C3 or ESP32-C6) cannot be used, please see [Supported chips](installation.md#supported-chips) for the details.
+
 ## CPU power and resource limitation of ESP32 chip
 
 The ESP32 chip is available in a single core or dual core version with a clock speed of 240MHz. I recommend using the dual core (ESP32-S3 or wroom32) as the tests were done on dual core ESP32. Please note that the extended BLE metrics seem not to work on these chip version ESP32-D0WD-V3 (e.g. wemos d1 32, or dev kit v4).

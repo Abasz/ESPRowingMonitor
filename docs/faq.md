@@ -530,13 +530,13 @@ References:
 
 ## 11) Which ESP32 boards are supported?
 
-**Short answer:** Any ESP32 development board can work but specific board profiles exist for FireBeetle 2, FireBeetle 2 S3, Lolin S3 Mini, DevKit v1, Waveshare ESP32-S3 Zero, and ESP32-S3 Super Mini. Dual-core ESP32 modules are recommended for better performance.
+**Short answer:** Any development board with an **ESP32** or **ESP32-S3** chip can work. Other chips of the ESP32 family (e.g. ESP32-S2, ESP32-C3, ESP32-C6) are not supported. Specific board profiles exist for FireBeetle 2, FireBeetle 2 S3, Lolin S3 Mini, DevKit v1, Waveshare ESP32-S3 Zero, and ESP32-S3 Super Mini. Dual-core ESP32 modules are recommended for better performance.
 
 What / Why / How
 
-- What: ESP Rowing Monitor runs on ESP32 microcontrollers. Different boards have different features (battery measurement, RGB LEDs, etc.).
+- What: ESP Rowing Monitor runs on ESP32 and ESP32-S3 microcontrollers only, see [Supported chips](./installation.md#supported-chips). Different boards have different features (battery measurement, RGB LEDs, etc.).
 - Why: Board-specific profiles optimize pin configurations, power management, and features for each board.
-- How: Use a supported board with its profile, or create a custom board profile for your hardware.
+- How: Use a supported board with its profile, or create a custom board profile for your ESP32 or ESP32-S3 board.
 
 Specifically supported boards:
 
@@ -550,7 +550,7 @@ Specifically supported boards:
 | **LilyGo T-Display** | Built-in LCD | LCD not supported but board works |
 | **ESP32-S3 Super Mini** | Very compact | Higher deep sleep current (~1mA) |
 
-Using unsupported boards:
+Using other boards with an ESP32 or ESP32-S3 chip:
 
 1. Set the correct board name in `platformio.ini` under `[generic-board]`
 2. Create a board profile in `src/profiles/your-board.board-profile.h`
@@ -583,6 +583,7 @@ Paraphrases
 
 - "What ESP32 board should I use?"
 - "Does ESP Rowing Monitor work with ESP32-S3?"
+- "Can I use an ESP32-C3 or ESP32-C6?"
 - "How to add support for my board?"
 
 Tags: hardware, esp32, boards, installation
